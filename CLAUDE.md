@@ -22,6 +22,10 @@
 
 Issues live in GitHub Issues on `charlesdp1/pantry-tracker` (via `gh`). See `docs/agents/issue-tracker.md`.
 
+### Triage labels
+
+Use the default labels for the five canonical triage roles. See `docs/agents/triage-labels.md`.
+
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
