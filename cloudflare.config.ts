@@ -23,9 +23,7 @@ export default defineConfig((ctx) => {
         ...(production
           ? {
               // From the `pantry` Access application; see docs/deployment.md.
-              ACCESS_TEAM_DOMAIN: bindings.text(
-                'https://marie-christine-dallaire-sexologue-pages.cloudflareaccess.com',
-              ),
+              ACCESS_TEAM_DOMAIN: bindings.text('https://charlescode.cloudflareaccess.com'),
               ACCESS_AUD: bindings.text(
                 '524d2e03d4dff559ef2a3905c547af24852f83c5bf65ab93efddfd84336c8edf',
               ),
