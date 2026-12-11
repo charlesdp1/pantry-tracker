@@ -13,7 +13,7 @@ import '@ionic/react/css/padding.css';
 import '@ionic/react/css/text-alignment.css';
 import './styles.css';
 
-setupIonicReact();
+setupIonicReact({ mode: 'ios' });
 
 window.addEventListener('vite:preloadError', offerReload);
 
