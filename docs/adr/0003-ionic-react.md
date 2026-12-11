@@ -13,3 +13,6 @@ household.
 - Routing moves from TanStack Router to React Router 7 (Ionic 9.1+), which Ionic's page transitions
   and swipe-back require.
 - shadcn/Radix components and vaul are removed; TanStack Query and TanStack Form stay.
+- Tailwind is removed too: Ionic's CSS utilities, CSS variables and a little plain CSS cover this
+  app's styling, and one styling system avoids conflicts with Tailwind's preflight reset.
+- Ionic's default platform modes apply: iOS look on iPhone, Material on Android.
