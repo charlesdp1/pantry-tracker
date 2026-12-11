@@ -33,7 +33,14 @@
   max-width: 36rem;
   margin: 0 auto;
   /* Keeps the last Item scrollable above the floating add button. */
-  padding-bottom: 88px;
+  padding-bottom: calc(96px + var(--ion-safe-area-bottom, 0px));
+}
+
+/* Ionic's default 10px bottom offset ignores the home indicator, so the button sat in the
+   iPhone's rounded corner. */
+.add-fab {
+  right: calc(16px + var(--ion-safe-area-right, 0px));
+  bottom: calc(16px + var(--ion-safe-area-bottom, 0px));
 }
 
 .muted {

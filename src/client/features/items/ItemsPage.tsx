@@ -86,7 +86,7 @@ export function ItemsPage() {
           )}
         </div>
 
-        <IonFab slot="fixed" vertical="bottom" horizontal="end">
+        <IonFab slot="fixed" vertical="bottom" horizontal="end" className="add-fab">
           <IonFabButton aria-label="Ajouter un article" onClick={() => setEditing(null)}>
             <IonIcon icon={add} />
           </IonFabButton>
