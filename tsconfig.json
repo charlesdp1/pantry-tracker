@@ -10,8 +10,7 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
-    "types": ["vite/client", "@cloudflare/workers-types", "@cloudflare/vitest-plugin/types", "bun"],
-    "paths": { "@/*": ["./src/client/*"] }
+    "types": ["vite/client", "@cloudflare/workers-types", "@cloudflare/vitest-plugin/types", "bun"]
   },
   "include": [
     "src",

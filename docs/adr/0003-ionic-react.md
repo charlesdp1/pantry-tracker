@@ -1,9 +1,9 @@
 # Use Ionic React for the UI layer
 
 The app is used almost only on phones and should feel native: swipe actions on list items, sheets
-dismissed by dragging, iOS-style navigation. Ionic React ships these gestures built in, picks the iOS
-or Material look per platform, and is maintained by a company, so we use it instead of shadcn/Radix
-components plus vaul (unmaintained, #1). Framework7 had a more modern iOS look but essentially one
+dismissed by dragging, iOS-style navigation. Ionic React ships these gestures built in, has a
+faithful iOS look, and is maintained by a company, so we use it instead of shadcn/Radix components
+plus vaul (unmaintained, #1). Framework7 had a more modern iOS look but essentially one
 maintainer; Konsta UI has the look without the gestures; hand-building each gesture on Base UI and
 Motion was the remaining option, and Expo/React Native means app-store distribution for a two-person
 household.
