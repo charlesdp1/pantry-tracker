@@ -31,11 +31,10 @@ type Editing = Item | null | undefined;
 export function ItemsPage() {
   const items = useQuery(itemsQuery);
   const [editing, setEditing] = useState<Editing>(undefined);
-  const [page, setPage] = useState<HTMLElement | null>(null);
   const today = useToday();
 
   return (
-    <IonPage ref={setPage}>
+    <IonPage>
       <IonHeader>
         <IonToolbar>
           <IonTitle>Garde-manger</IonTitle>
@@ -93,7 +92,7 @@ export function ItemsPage() {
         </IonFab>
       </IonContent>
 
-      <ItemModal item={editing} presentingElement={page} onClose={() => setEditing(undefined)} />
+      <ItemModal item={editing} onClose={() => setEditing(undefined)} />
     </IonPage>
   );
 }

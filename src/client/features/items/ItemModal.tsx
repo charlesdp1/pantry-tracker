@@ -26,11 +26,10 @@ import { resizePhoto } from './resizePhoto';
 
 type Props = {
   item: Item | null | undefined;
-  presentingElement: HTMLElement | null;
   onClose: () => void;
 };
 
-export function ItemModal({ item, presentingElement, onClose }: Props) {
+export function ItemModal({ item, onClose }: Props) {
   const modal = useRef<HTMLIonModalElement>(null);
   // Dismissing through the modal plays the exit animation before `onClose` unmounts the form.
   const dismiss = () => void modal.current?.dismiss();
@@ -39,7 +38,9 @@ export function ItemModal({ item, presentingElement, onClose }: Props) {
     <IonModal
       ref={modal}
       isOpen={item !== undefined}
-      presentingElement={presentingElement ?? undefined}
+      // A full-height sheet keeps swipe-to-dismiss without the card modal shrinking the page behind it.
+      breakpoints={[0, 1]}
+      initialBreakpoint={1}
       onDidDismiss={onClose}
     >
       {/* Keyed so each opening starts from that Item's saved values. */}
