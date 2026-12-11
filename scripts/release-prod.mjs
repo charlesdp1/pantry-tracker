@@ -165,7 +165,12 @@ export function releaseProduction({
           );
         }
       }
-      run('bunx', ['--no-install', 'cf', 'auth', 'whoami'], { cwd, stdio: 'inherit' });
+      const auth = JSON.parse(run('bunx', ['--no-install', 'cf', 'auth', 'whoami'], { cwd }));
+      if (!auth.authenticated || !auth.tokenValid) {
+        throw new Error('Not logged in to Cloudflare: log in with the cf CLI, then resume.');
+      }
+      console.log(`Deploying as ${auth.accounts.map((account) => account.name).join(', ')}`);
+      run('bun', ['run', 'check'], { cwd, stdio: 'inherit' });
       if (!state.redeploy) {
         state.releaseDate = now().toISOString();
       }

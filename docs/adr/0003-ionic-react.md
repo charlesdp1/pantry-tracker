@@ -16,5 +16,7 @@ household.
 - shadcn/Radix components and vaul are removed; TanStack Query and TanStack Form stay.
 - Tailwind is removed too: Ionic's CSS utilities, CSS variables and a little plain CSS cover this
   app's styling, and one styling system avoids conflicts with Tailwind's preflight reset.
+- The app follows the current iOS 26 design language (e.g. floating buttons); check Apple's current
+  conventions before citing an older one.
 - The iOS look is forced on every platform (`setupIonicReact({ mode: 'ios' })`), so Android and
   desktop look the same as iPhone.
