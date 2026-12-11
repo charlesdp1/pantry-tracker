@@ -9,6 +9,8 @@ import {
   IonLabel,
   IonList,
   IonPage,
+  IonRefresher,
+  IonRefresherContent,
   IonSpinner,
   IonTitle,
   IonToolbar,
@@ -57,6 +59,15 @@ export function ItemsPage() {
       </IonHeader>
 
       <IonContent fullscreen>
+        <IonRefresher
+          slot="fixed"
+          onIonRefresh={(event) => {
+            void items.refetch().finally(() => event.detail.complete());
+          }}
+        >
+          <IonRefresherContent />
+        </IonRefresher>
+
         <IonHeader collapse="condense">
           <IonToolbar>
             <IonTitle size="large">Garde-manger</IonTitle>
