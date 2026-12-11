@@ -6,6 +6,5 @@ dist/
 coverage/
 *.log
 .claude/settings.local.json
-.tanstack/
 .cloudflare/
 .playwright-mcp/

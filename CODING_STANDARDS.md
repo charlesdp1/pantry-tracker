@@ -25,12 +25,12 @@ describe what the code does or where something lives.
 
 Feature code lives in `src/client/features/<feature>/`. Share a module only when several features
 need it. Application-owned component files are PascalCase; hook files are camelCase with a `use`
-prefix. Keep generated shadcn/ui files under `src/client/components/ui/`.
+prefix.
 
-### Route files stay thin
+### Ionic components first
 
-TanStack Router file-based routes live in `src/client/routes/` and import only the page component.
-Never edit the generated `src/client/routeTree.gen.ts`.
+Build the interface from Ionic React components and style them through Ionic's CSS variables and
+utility classes; write plain CSS in `src/client/styles.css` only for what Ionic does not cover.
 
 ### Each value lives in one state system
 

@@ -1,12 +1,19 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { IonApp, setupIonicReact } from '@ionic/react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
-import { offerReload } from './app/new-version';
+import { NewVersionToast, offerReload } from './app/new-version';
 import { queryClient } from './app/queryClient';
-import { router } from './app/router';
-import { Toaster } from './components/ui/sonner';
+import { ItemsPage } from './features/items/ItemsPage';
+import '@ionic/react/css/core.css';
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
+import '@ionic/react/css/padding.css';
+import '@ionic/react/css/text-alignment.css';
 import './styles.css';
+
+setupIonicReact();
 
 window.addEventListener('vite:preloadError', offerReload);
 
@@ -18,8 +25,10 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster />
+      <IonApp>
+        <ItemsPage />
+        <NewVersionToast />
+      </IonApp>
     </QueryClientProvider>
   </StrictMode>,
 );

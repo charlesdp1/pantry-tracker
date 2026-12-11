@@ -1,68 +1,84 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-
-@theme inline {
-  --font-sans: system-ui, sans-serif;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-expired: var(--expired);
-  --color-expired-surface: var(--expired-surface);
-  --color-warning: var(--warning);
-  --color-warning-surface: var(--warning-surface);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-card: var(--card);
-  --color-card-foreground: var(--foreground);
-  --color-popover: var(--card);
-  --color-popover-foreground: var(--foreground);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-
 :root {
-  --radius: 0.75rem;
-  --background: #f7f3ea;
-  --foreground: #2f2a24;
-  --primary: #3d5a2a;
-  --primary-foreground: #fbf8f1;
-  --secondary: #e9e3d4;
-  --secondary-foreground: #3d5a2a;
-  --muted: #ece6d8;
-  --muted-foreground: #645c50;
-  --accent: #e9e3d4;
-  --accent-foreground: #3d5a2a;
-  --destructive: #a6312b;
-  --expired: #a6312b;
-  --expired-surface: #f6dcd9;
-  --warning: #7f5310;
-  --warning-surface: #f5e3bd;
-  --border: #d6cfbf;
-  --input: #b5ad9c;
-  --ring: #3d5a2a;
-  --card: #fdfbf6;
+  --ion-background-color: #f7f3ea;
+  --ion-background-color-rgb: 247, 243, 234;
+  --ion-text-color: #2f2a24;
+  --ion-text-color-rgb: 47, 42, 36;
+  --ion-toolbar-background: #f7f3ea;
+  --ion-item-background: #fdfbf6;
+  --ion-border-color: #d6cfbf;
+
+  --ion-color-primary: #3d5a2a;
+  --ion-color-primary-rgb: 61, 90, 42;
+  --ion-color-primary-contrast: #fbf8f1;
+  --ion-color-primary-contrast-rgb: 251, 248, 241;
+  --ion-color-primary-shade: #364f25;
+  --ion-color-primary-tint: #506b3f;
+
+  --ion-color-danger: #a6312b;
+  --ion-color-danger-rgb: 166, 49, 43;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #922b26;
+  --ion-color-danger-tint: #af4640;
+
+  --ion-color-medium: #645c50;
+  --ion-color-medium-rgb: 100, 92, 80;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #585146;
+  --ion-color-medium-tint: #746c62;
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background font-sans text-foreground antialiased;
-    margin: 0;
-  }
-  button:not(:disabled) {
-    cursor: pointer;
-  }
+.page-body {
+  max-width: 36rem;
+  margin: 0 auto;
+  /* Keeps the last Item scrollable above the floating add button. */
+  padding-bottom: 88px;
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+.expiration {
+  flex-shrink: 0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.875rem;
+  text-align: right;
+  color: var(--ion-color-medium);
+}
+
+.expiration strong {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.expiration-expired {
+  background: #f6dcd9;
+  color: #a6312b;
+}
+
+.expiration-expiringSoon {
+  background: #f5e3bd;
+  color: #7f5310;
+}
+
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 16rem;
+  object-fit: contain;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: #ece6d8;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
