@@ -17,11 +17,11 @@ import {
 } from '@ionic/react';
 import { useQuery } from '@tanstack/react-query';
 import { add } from 'ionicons/icons';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { compareItems, expirationStatus } from '../../../shared/expiration';
 import type { ExpirationStatus } from '../../../shared/expiration';
-import { kinds } from '../../../shared/schemas/items';
+import { kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
@@ -29,6 +29,7 @@ import { itemsQuery } from './api';
 import { formatDate } from './format';
 import { ItemModal } from './ItemModal';
 import { kindDisplay, kindOf, otherKind } from './kinds';
+import { locationLabels, noLocationLabel } from './locations';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;
@@ -48,7 +49,13 @@ export function ItemsPage() {
   );
   // The chosen Kind's last Item may have been deleted or changed.
   const active = filter && groups.includes(filter) ? filter : null;
-  const shown = active ? all.filter((item) => groupOf(item) === active) : all;
+  const shown = (active ? all.filter((item) => groupOf(item) === active) : all).toSorted(
+    compareItems,
+  );
+  const sections = [...locations, null].flatMap((itemLocation) => {
+    const sectionItems = shown.filter((item) => item.location === itemLocation);
+    return sectionItems.length > 0 ? [{ itemLocation, items: sectionItems }] : [];
+  });
 
   return (
     <IonPage>
@@ -112,25 +119,33 @@ export function ItemsPage() {
               })}
             </div>
           )}
-          {items.isSuccess && items.data.length > 0 && (
-            <IonList inset>
-              {shown.toSorted(compareItems).map((item) => (
-                <IonItem key={item.id} button onClick={() => setEditing(item)}>
-                  <span slot="start" className="kind-emoji" aria-hidden="true">
-                    {kindOf(item.kind).emoji}
-                  </span>
-                  <IonLabel>
-                    <h2>{item.name}</h2>
-                    {item.notes && <p>{item.notes}</p>}
-                  </IonLabel>
-                  <ExpirationLabel
-                    date={item.expirationDate}
-                    status={expirationStatus(item.expirationDate, today)}
-                  />
-                </IonItem>
-              ))}
-            </IonList>
-          )}
+          {items.isSuccess &&
+            sections.map(({ itemLocation, items: sectionItems }) => (
+              <Fragment key={itemLocation ?? 'none'}>
+                {sections.length > 1 && (
+                  <h2 className="location-header">
+                    {itemLocation ? locationLabels[itemLocation] : noLocationLabel}
+                  </h2>
+                )}
+                <IonList inset>
+                  {sectionItems.map((item) => (
+                    <IonItem key={item.id} button onClick={() => setEditing(item)}>
+                      <span slot="start" className="kind-emoji" aria-hidden="true">
+                        {kindOf(item.kind).emoji}
+                      </span>
+                      <IonLabel>
+                        <h2>{item.name}</h2>
+                        {item.notes && <p>{item.notes}</p>}
+                      </IonLabel>
+                      <ExpirationLabel
+                        date={item.expirationDate}
+                        status={expirationStatus(item.expirationDate, today)}
+                      />
+                    </IonItem>
+                  ))}
+                </IonList>
+              </Fragment>
+            ))}
         </div>
 
         <IonFab slot="fixed" vertical="bottom" horizontal="end" className="add-fab">

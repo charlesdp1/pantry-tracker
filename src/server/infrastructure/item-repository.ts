@@ -15,6 +15,7 @@ export function itemRepository(database: D1Database) {
       const now = new Date().toISOString();
       const item = {
         ...input,
+        location: input.location ?? null,
         id: crypto.randomUUID(),
         photoId: null,
         createdAt: now,

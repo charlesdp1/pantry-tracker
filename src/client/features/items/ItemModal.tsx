@@ -20,11 +20,12 @@ import {
 import { useForm } from '@tanstack/react-form';
 import { camera, close, trash } from 'ionicons/icons';
 import { useRef, useState } from 'react';
-import { kindSchema, kinds } from '../../../shared/schemas/items';
-import type { Item, Kind } from '../../../shared/schemas/items';
+import { kindSchema, kinds, locationSchema, locations } from '../../../shared/schemas/items';
+import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
 import { errorMessage } from '../../lib/http';
 import { PhotoSaveError, useDeleteItem, useSaveItem } from './api';
 import { kindDisplay } from './kinds';
+import { locationLabels } from './locations';
 import type { PhotoChange } from './api';
 import { resizePhoto } from './resizePhoto';
 
@@ -67,8 +68,9 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
   });
   const busy = save.isPending || remove.isPending;
-  // '' stands for no Kind: an IonSelectOption cannot hold null.
+  // '' stands for no Kind or Location: an IonSelectOption cannot hold null.
   const kind: Kind | '' = item?.kind ?? '';
+  const itemLocation: ItemLocation | '' = item?.location ?? '';
 
   const showError = (message: string) =>
     void presentToast({ message, color: 'danger', duration: 4000, position: 'top' });
@@ -78,6 +80,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       name: item?.name ?? '',
       notes: item?.notes ?? '',
       kind,
+      location: itemLocation,
       expirationDate: item?.expirationDate ?? '',
     },
     onSubmit: async ({ value }) => {
@@ -87,6 +90,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
           input: {
             ...value,
             kind: value.kind || null,
+            location: value.location || null,
             expirationDate: value.expirationDate || null,
           },
           photo: photo.change,
@@ -191,6 +195,29 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                   {kinds.map((option) => (
                     <IonSelectOption key={option} value={option}>
                       {kindDisplay[option].emoji} {kindDisplay[option].label}
+                    </IonSelectOption>
+                  ))}
+                </IonSelect>
+              </IonItem>
+            )}
+          </form.Field>
+
+          <form.Field name="location">
+            {(field) => (
+              <IonItem>
+                <IonSelect
+                  label="Emplacement"
+                  interface="popover"
+                  value={field.state.value}
+                  onIonChange={(event) => {
+                    const picked = locationSchema.safeParse(event.detail.value);
+                    field.handleChange(picked.success ? picked.data : '');
+                  }}
+                >
+                  <IonSelectOption value="">Aucun</IonSelectOption>
+                  {locations.map((option) => (
+                    <IonSelectOption key={option} value={option}>
+                      {locationLabels[option]}
                     </IonSelectOption>
                   ))}
                 </IonSelect>

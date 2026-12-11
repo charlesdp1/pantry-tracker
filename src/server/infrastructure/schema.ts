@@ -1,11 +1,12 @@
 import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { kinds } from '../../shared/schemas/items';
+import { kinds, locations } from '../../shared/schemas/items';
 
 export const items = sqliteTable('items', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   notes: text('notes').notNull().default(''),
   kind: text('kind', { enum: kinds }),
+  location: text('location', { enum: locations }),
   expirationDate: text('expiration_date'),
   photoId: text('photo_id'),
   createdAt: text('created_at').notNull(),

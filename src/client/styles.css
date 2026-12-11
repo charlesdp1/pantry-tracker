@@ -74,6 +74,15 @@ ion-input input::-webkit-date-and-time-value {
   line-height: 38px;
 }
 
+/* iOS grouped-list section label, aligned with the inset list's text. */
+.location-header {
+  margin: 20px 32px -8px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+}
+
 .muted {
   color: var(--ion-color-medium);
 }
