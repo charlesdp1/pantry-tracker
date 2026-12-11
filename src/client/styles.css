@@ -102,14 +102,97 @@ ion-input input::-webkit-date-and-time-value {
   color: #7f5310;
 }
 
+/* A square crop is enough to recognise the Photo; tapping it shows the whole Photo. */
 .photo-preview {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 8px;
+}
+
+.photo-preview-open {
   display: block;
   width: 100%;
-  max-height: 16rem;
-  object-fit: contain;
-  margin-bottom: 8px;
+  height: 100%;
+  padding: 0;
+  border: 0;
   border-radius: 8px;
+  overflow: hidden;
   background: #ece6d8;
+}
+
+.photo-preview-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-remove,
+.photo-viewer-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 20px;
+}
+
+/* The visible circle is smaller than the 44 px touch target. */
+.photo-remove::before,
+.photo-viewer-close::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.photo-remove ion-icon,
+.photo-viewer-close ion-icon {
+  position: relative;
+}
+
+/* A solid badge straddling the corner stays visible whatever the Photo looks like. */
+.photo-remove {
+  top: -16px;
+  right: -16px;
+  font-size: 16px;
+}
+
+.photo-remove::before {
+  inset: 8px;
+  background: var(--ion-text-color);
+  box-shadow:
+    0 0 0 2px var(--ion-background-color),
+    0 1px 4px rgba(47, 42, 36, 0.3);
+}
+
+.photo-viewer {
+  --background: #000;
+}
+
+.photo-viewer ion-content {
+  --background: #000;
+}
+
+.photo-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-viewer-close {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: 8px;
 }
 
 .visually-hidden {

@@ -61,6 +61,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const [presentToast] = useIonToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [viewingPhoto, setViewingPhoto] = useState(false);
   const [photo, setPhoto] = useState<PhotoDraft>({
     change: undefined,
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
@@ -239,7 +240,29 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         </IonList>
 
         <div className="ion-padding-horizontal">
-          {photo.previewUrl && <img src={photo.previewUrl} alt="" className="photo-preview" />}
+          {photo.previewUrl && (
+            <div className="photo-preview">
+              <button
+                type="button"
+                className="photo-preview-open"
+                aria-label="Agrandir la photo"
+                onClick={() => setViewingPhoto(true)}
+              >
+                <img src={photo.previewUrl} alt="" />
+              </button>
+              <button
+                type="button"
+                className="photo-remove"
+                aria-label="Retirer la photo"
+                onClick={() => {
+                  releasePreview();
+                  setPhoto({ change: null, previewUrl: null });
+                }}
+              >
+                <IonIcon icon={close} />
+              </button>
+            </div>
+          )}
           <input
             ref={fileInput}
             type="file"
@@ -252,19 +275,6 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             <IonIcon slot="start" icon={camera} />
             {photo.previewUrl ? 'Changer la photo' : 'Ajouter une photo'}
           </IonButton>
-          {photo.previewUrl && (
-            <IonButton
-              expand="block"
-              fill="clear"
-              color="medium"
-              onClick={() => {
-                releasePreview();
-                setPhoto({ change: null, previewUrl: null });
-              }}
-            >
-              Retirer la photo
-            </IonButton>
-          )}
           {item && (
             <IonButton
               expand="block"
@@ -288,6 +298,11 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         </IonToolbar>
       </IonFooter>
 
+      <PhotoViewer
+        url={viewingPhoto ? photo.previewUrl : null}
+        onClose={() => setViewingPhoto(false)}
+      />
+
       <IonAlert
         isOpen={confirmingDelete}
         header={`Supprimer « ${item?.name} » ?`}
@@ -299,5 +314,32 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         onDidDismiss={() => setConfirmingDelete(false)}
       />
     </>
+  );
+}
+
+// Shows the whole, uncropped Photo so its details can be read; the form only shows a square crop.
+function PhotoViewer({ url, onClose }: { url: string | null; onClose: () => void }) {
+  const modal = useRef<HTMLIonModalElement>(null);
+  const dismiss = () => void modal.current?.dismiss();
+
+  return (
+    <IonModal
+      ref={modal}
+      isOpen={url !== null}
+      // A full-height sheet gives swipe-down-to-close.
+      breakpoints={[0, 1]}
+      initialBreakpoint={1}
+      handle={false}
+      className="photo-viewer"
+      onDidDismiss={onClose}
+    >
+      <IonContent onClick={dismiss}>
+        {url && <img src={url} alt="" />}
+        {/* The tap bubbles to IonContent, which closes the viewer. */}
+        <button type="button" className="photo-viewer-close" aria-label="Fermer">
+          <IonIcon icon={close} />
+        </button>
+      </IonContent>
+    </IonModal>
   );
 }
