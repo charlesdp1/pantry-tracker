@@ -10,6 +10,8 @@ import {
   IonItem,
   IonList,
   IonModal,
+  IonSelect,
+  IonSelectOption,
   IonTextarea,
   IonTitle,
   IonToolbar,
@@ -18,9 +20,11 @@ import {
 import { useForm } from '@tanstack/react-form';
 import { camera, close, trash } from 'ionicons/icons';
 import { useRef, useState } from 'react';
-import type { Item } from '../../../shared/schemas/items';
+import { kindSchema, kinds } from '../../../shared/schemas/items';
+import type { Item, Kind } from '../../../shared/schemas/items';
 import { errorMessage } from '../../lib/http';
 import { PhotoSaveError, useDeleteItem, useSaveItem } from './api';
+import { kindDisplay } from './kinds';
 import type { PhotoChange } from './api';
 import { resizePhoto } from './resizePhoto';
 
@@ -62,6 +66,8 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
   });
   const busy = save.isPending || remove.isPending;
+  // '' stands for no Kind: an IonSelectOption cannot hold null.
+  const kind: Kind | '' = item?.kind ?? '';
 
   const showError = (message: string) =>
     void presentToast({ message, color: 'danger', duration: 4000, position: 'top' });
@@ -70,13 +76,18 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     defaultValues: {
       name: item?.name ?? '',
       notes: item?.notes ?? '',
+      kind,
       expirationDate: item?.expirationDate ?? '',
     },
     onSubmit: async ({ value }) => {
       try {
         await save.mutateAsync({
           id: item?.id,
-          input: { ...value, expirationDate: value.expirationDate || null },
+          input: {
+            ...value,
+            kind: value.kind || null,
+            expirationDate: value.expirationDate || null,
+          },
           photo: photo.change,
         });
         onDone();
@@ -158,6 +169,30 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                   className={field.state.meta.errors.length > 0 ? 'ion-invalid ion-touched' : ''}
                   errorText={field.state.meta.errors.map(String).join(' ')}
                 />
+              </IonItem>
+            )}
+          </form.Field>
+
+          <form.Field name="kind">
+            {(field) => (
+              <IonItem>
+                <IonSelect
+                  label="Catégorie"
+                  interface="popover"
+                  interfaceOptions={{ cssClass: 'kind-popover' }}
+                  value={field.state.value}
+                  onIonChange={(event) => {
+                    const picked = kindSchema.safeParse(event.detail.value);
+                    field.handleChange(picked.success ? picked.data : '');
+                  }}
+                >
+                  <IonSelectOption value="">Aucune</IonSelectOption>
+                  {kinds.map((option) => (
+                    <IonSelectOption key={option} value={option}>
+                      {kindDisplay[option].emoji} {kindDisplay[option].label}
+                    </IonSelectOption>
+                  ))}
+                </IonSelect>
               </IonItem>
             )}
           </form.Field>

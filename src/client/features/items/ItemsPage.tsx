@@ -16,22 +16,37 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { add } from 'ionicons/icons';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { compareItems, expirationStatus } from '../../../shared/expiration';
 import type { ExpirationStatus } from '../../../shared/expiration';
-import type { Item } from '../../../shared/schemas/items';
+import { kinds } from '../../../shared/schemas/items';
+import type { Item, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { itemsQuery } from './api';
 import { formatDate } from './format';
 import { ItemModal } from './ItemModal';
+import { kindDisplay, kindOf, otherKind } from './kinds';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;
+// `null` shows every Item; 'other' shows Items without a Kind.
+type KindFilter = Kind | 'other' | null;
+
+const groupOf = (item: Item) => item.kind ?? 'other';
 
 export function ItemsPage() {
   const items = useQuery(itemsQuery);
   const [editing, setEditing] = useState<Editing>(undefined);
+  const [filter, setFilter] = useState<KindFilter>(null);
   const today = useToday();
+  const all = items.data ?? [];
+  const groups = [...kinds, 'other' as const].filter((group) =>
+    all.some((item) => groupOf(item) === group),
+  );
+  // The chosen Kind's last Item may have been deleted or changed.
+  const active = filter && groups.includes(filter) ? filter : null;
+  const shown = active ? all.filter((item) => groupOf(item) === active) : all;
 
   return (
     <IonPage>
@@ -67,10 +82,32 @@ export function ItemsPage() {
               Le garde-manger est vide. Ajoutez un premier article avec le bouton ci-dessous.
             </p>
           )}
+          {groups.length > 1 && (
+            <div className="kind-filter" role="group" aria-label="Filtrer par catégorie">
+              <FilterChip active={!active} onClick={() => setFilter(null)}>
+                Tout
+              </FilterChip>
+              {groups.map((group) => {
+                const display = group === 'other' ? otherKind : kindDisplay[group];
+                return (
+                  <FilterChip
+                    key={group}
+                    active={active === group}
+                    onClick={() => setFilter(active === group ? null : group)}
+                  >
+                    {display.emoji} {display.label}
+                  </FilterChip>
+                );
+              })}
+            </div>
+          )}
           {items.isSuccess && items.data.length > 0 && (
             <IonList inset>
-              {items.data.toSorted(compareItems).map((item) => (
+              {shown.toSorted(compareItems).map((item) => (
                 <IonItem key={item.id} button onClick={() => setEditing(item)}>
+                  <span slot="start" className="kind-emoji" aria-hidden="true">
+                    {kindOf(item.kind).emoji}
+                  </span>
                   <IonLabel>
                     <h2>{item.name}</h2>
                     {item.notes && <p>{item.notes}</p>}
@@ -94,6 +131,28 @@ export function ItemsPage() {
 
       <ItemModal item={editing} onClose={() => setEditing(undefined)} />
     </IonPage>
+  );
+}
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <IonButton
+      shape="round"
+      fill={active ? 'solid' : 'outline'}
+      color={active ? 'primary' : 'medium'}
+      aria-pressed={active ? 'true' : 'false'}
+      onClick={onClick}
+    >
+      {children}
+    </IonButton>
   );
 }
 

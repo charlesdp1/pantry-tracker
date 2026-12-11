@@ -24,6 +24,7 @@ const photo = (bytes: Uint8Array<ArrayBuffer>): RequestInit => ({
 const tomatoes: ItemInput = {
   name: 'Tomates en conserve',
   notes: '',
+  kind: 'canned',
   expirationDate: '2027-03-01',
 };
 
@@ -39,10 +40,11 @@ describe('items', () => {
 
     const updated = await request(
       `/api/items/${item.id}`,
-      json('PUT', { ...tomatoes, notes: 'Étagère du haut', expirationDate: null }),
+      json('PUT', { ...tomatoes, notes: 'Étagère du haut', kind: null, expirationDate: null }),
     );
     expect(itemResponseSchema.parse(await updated.json()).item).toMatchObject({
       notes: 'Étagère du haut',
+      kind: null,
       expirationDate: null,
     });
 
@@ -57,6 +59,7 @@ describe('items', () => {
     for (const input of [
       { ...tomatoes, name: '   ' },
       { ...tomatoes, expirationDate: '2027-02-30' },
+      { ...tomatoes, kind: 'frozen' },
     ]) {
       expect((await request('/api/items', json('POST', input))).status).toBe(400);
     }

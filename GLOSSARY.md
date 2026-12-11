@@ -9,8 +9,12 @@ The single shared collection of everything the household has on hand. One per ho
 _Avoid_: Inventory, stock
 
 **Item**:
-One thing in the Pantry: a name, optional notes, an optional Expiration Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
+One thing in the Pantry: a name, optional notes, an optional Kind, an optional Expiration Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
 _Avoid_: Product, entry, food
+
+**Kind**:
+The food group an Item belongs to (meat, cereals…), at most one per Item, picked from a fixed list. An Item with no Kind counts as "other". Shown as "Catégorie" in the UI.
+_Avoid_: Category, type, group, aisle
 
 **Expiration Date**:
 The date after which an Item should not be used. Optional: some Items (salt, spices) have none.

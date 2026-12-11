@@ -43,6 +43,37 @@
   bottom: calc(16px + var(--ion-safe-area-bottom, 0px));
 }
 
+.kind-filter {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 16px;
+}
+
+.kind-filter ion-button {
+  flex-shrink: 0;
+  height: 44px;
+  margin-inline-end: 8px;
+  font-size: 0.9375rem;
+  text-transform: none;
+}
+
+.kind-emoji {
+  margin-inline-end: 12px;
+  font-size: 1.5rem;
+}
+
+/* Ionic's 250px default truncates the longer Kind labels. */
+.kind-popover {
+  --width: min(320px, calc(100vw - 32px));
+}
+
+/* iOS Safari top-aligns a native date value inside the taller input instead of centring it,
+   so it touched the stacked label. */
+ion-input input::-webkit-date-and-time-value {
+  line-height: 38px;
+}
+
 .muted {
   color: var(--ion-color-medium);
 }
