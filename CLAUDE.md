@@ -1,0 +1,17 @@
+# pantry-tracker
+
+## Product constraints
+
+- Mobile first: the app is used almost only on phones. Design for a ~390 px wide touch screen first (thumb-reachable primary actions, touch targets of at least 44 px, no hover-only interactions), then let it scale up to desktop.
+- At most two users, one household, sharing one Pantry. Prefer the simple design this allows: last write wins with no conflict detection, no per-user data, no pagination, no realtime sync.
+- The UI is in French; code, docs and `GLOSSARY.md` stay in English.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `charlesdp1/pantry-tracker` (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
