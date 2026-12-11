@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["scripts/*.{ts,mjs}", "cloudflare.config.ts", "src/server/index.ts"],
+  "ignore": ["src/client/components/ui/**", "src/client/routeTree.gen.ts"]
+}

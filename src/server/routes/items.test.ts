@@ -1,0 +1,132 @@
+import { env } from 'cloudflare:workers';
+import { describe, expect, it } from 'vitest';
+import {
+  itemListResponseSchema,
+  itemResponseSchema,
+  maxPhotoBytes,
+} from '../../shared/schemas/items';
+import type { ItemInput } from '../../shared/schemas/items';
+import app from '../index';
+
+const origin = 'http://localhost';
+const request = (path: string, init?: RequestInit, bindings = env) =>
+  app.request(`${origin}${path}`, init, bindings);
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+const photo = (bytes: Uint8Array<ArrayBuffer>): RequestInit => ({
+  method: 'PUT',
+  headers: { 'Content-Type': 'image/webp', 'Content-Length': String(bytes.byteLength) },
+  body: bytes,
+});
+const tomatoes: ItemInput = {
+  name: 'Tomates en conserve',
+  notes: '',
+  expirationDate: '2027-03-01',
+};
+
+async function create(input = tomatoes) {
+  const response = await request('/api/items', json('POST', input));
+  expect(response.status).toBe(201);
+  return itemResponseSchema.parse(await response.json()).item;
+}
+
+describe('items', () => {
+  it('creates, lists, updates and deletes an Item', async () => {
+    const item = await create();
+
+    const updated = await request(
+      `/api/items/${item.id}`,
+      json('PUT', { ...tomatoes, notes: 'Étagère du haut', expirationDate: null }),
+    );
+    expect(itemResponseSchema.parse(await updated.json()).item).toMatchObject({
+      notes: 'Étagère du haut',
+      expirationDate: null,
+    });
+
+    const list = itemListResponseSchema.parse(await (await request('/api/items')).json());
+    expect(list.items.map(({ id }) => id)).toEqual([item.id]);
+
+    expect((await request(`/api/items/${item.id}`, { method: 'DELETE' })).status).toBe(204);
+    expect((await request(`/api/items/${item.id}`, { method: 'DELETE' })).status).toBe(404);
+  });
+
+  it('rejects a blank name and an invalid date', async () => {
+    for (const input of [
+      { ...tomatoes, name: '   ' },
+      { ...tomatoes, expirationDate: '2027-02-30' },
+    ]) {
+      expect((await request('/api/items', json('POST', input))).status).toBe(400);
+    }
+  });
+
+  it('rejects cross-site writes', async () => {
+    const response = await request('/api/items', {
+      ...json('POST', tomatoes),
+      headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
+    });
+    expect(response.status).toBe(403);
+  });
+});
+
+describe('photos', () => {
+  it('replaces a Photo and removes it with its Item', async () => {
+    const item = await create();
+
+    const first = itemResponseSchema.parse(
+      await (await request(`/api/items/${item.id}/photo`, photo(new Uint8Array([1, 2, 3])))).json(),
+    ).item;
+    const second = itemResponseSchema.parse(
+      await (await request(`/api/items/${item.id}/photo`, photo(new Uint8Array([4, 5])))).json(),
+    ).item;
+
+    expect(second.photoId).not.toBe(first.photoId);
+    expect(await env.PHOTOS.get(first.photoId ?? '')).toBeNull();
+    const served = await request(`/api/photos/${second.photoId}`);
+    expect(new Uint8Array(await served.arrayBuffer())).toEqual(new Uint8Array([4, 5]));
+
+    await request(`/api/items/${item.id}`, { method: 'DELETE' });
+    expect(await env.PHOTOS.get(second.photoId ?? '')).toBeNull();
+  });
+
+  it('accepts a Photo content type with parameters or another case', async () => {
+    const item = await create();
+    const response = await request(`/api/items/${item.id}/photo`, {
+      ...photo(new Uint8Array([1])),
+      headers: { 'Content-Type': 'image/JPEG; q=1', 'Content-Length': '1' },
+    });
+    expect(response.status).toBe(200);
+    const served = await request(
+      `/api/photos/${itemResponseSchema.parse(await response.json()).item.photoId}`,
+    );
+    expect(served.headers.get('Content-Type')).toBe('image/jpeg');
+  });
+
+  it('refuses a Photo over the size limit', async () => {
+    const item = await create();
+    const response = await request(
+      `/api/items/${item.id}/photo`,
+      photo(new Uint8Array(maxPhotoBytes + 1)),
+    );
+    expect(response.status).toBe(413);
+  });
+});
+
+describe('access', () => {
+  const production = { ...env, ACCESS_DISABLED: undefined };
+
+  it('refuses requests without an Access token', async () => {
+    const bindings = {
+      ...production,
+      ACCESS_TEAM_DOMAIN: 'https://team.cloudflareaccess.com',
+      ACCESS_AUD: 'aud',
+    };
+    expect((await request('/api/items', undefined, bindings)).status).toBe(401);
+  });
+
+  it('fails closed when the Access settings are missing', async () => {
+    expect((await request('/api/items', undefined, production)).status).toBe(500);
+  });
+});

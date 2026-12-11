@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+coverage/
+*.log
+.claude/settings.local.json
+.tanstack/
+.cloudflare/
+.playwright-mcp/
