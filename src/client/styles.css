@@ -89,3 +89,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Ionic's default toast is a cool light grey that clashes with the warm cream page and blends
+   into it. A dark warm surface reads as a notification. */
+.new-version-toast {
+  --background: var(--ion-text-color);
+  --color: var(--ion-color-primary-contrast);
+  --button-color: #b9d49c;
+  --box-shadow: 0 6px 20px rgba(47, 42, 36, 0.25);
+}

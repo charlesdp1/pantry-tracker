@@ -32,6 +32,7 @@ export function NewVersionToast() {
   return (
     <IonToast
       isOpen={isAvailable}
+      className="new-version-toast"
       message="Une nouvelle version est disponible."
       position="top"
       swipeGesture="vertical"
