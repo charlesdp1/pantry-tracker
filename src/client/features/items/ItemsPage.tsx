@@ -29,7 +29,7 @@ import { itemsQuery } from './api';
 import { formatAge, formatDate } from './format';
 import { ItemModal } from './ItemModal';
 import { kindDisplay, kindOf, otherKind } from './kinds';
-import { locationLabels, noLocationLabel } from './locations';
+import { locationLabels } from './locations';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;
@@ -52,7 +52,7 @@ export function ItemsPage() {
   const shown = (active ? all.filter((item) => groupOf(item) === active) : all).toSorted(
     compareItems(today),
   );
-  const sections = [...locations, null].flatMap((itemLocation) => {
+  const sections = locations.flatMap((itemLocation) => {
     const sectionItems = shown.filter((item) => item.location === itemLocation);
     return sectionItems.length > 0 ? [{ itemLocation, items: sectionItems }] : [];
   });
@@ -121,11 +121,9 @@ export function ItemsPage() {
           )}
           {items.isSuccess &&
             sections.map(({ itemLocation, items: sectionItems }) => (
-              <Fragment key={itemLocation ?? 'none'}>
+              <Fragment key={itemLocation}>
                 {sections.length > 1 && (
-                  <h2 className="location-header">
-                    {itemLocation ? locationLabels[itemLocation] : noLocationLabel}
-                  </h2>
+                  <h2 className="location-header">{locationLabels[itemLocation]}</h2>
                 )}
                 <IonList inset>
                   {sectionItems.map((item) => (

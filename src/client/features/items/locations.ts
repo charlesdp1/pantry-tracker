@@ -5,5 +5,3 @@ export const locationLabels: Record<ItemLocation, string> = {
   freezer: 'Congélateur',
   cupboard: 'Armoire',
 };
-
-export const noLocationLabel = 'Sans emplacement';

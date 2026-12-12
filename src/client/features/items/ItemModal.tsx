@@ -9,7 +9,11 @@ import {
   IonInput,
   IonItem,
   IonList,
+  IonLabel,
   IonModal,
+  IonNote,
+  IonSegment,
+  IonSegmentButton,
   IonSelect,
   IonSelectOption,
   IonTextarea,
@@ -70,7 +74,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
   });
   const busy = save.isPending || remove.isPending;
-  // '' stands for no Kind or Location: an IonSelectOption cannot hold null.
+  // '' stands for no Kind, or for no Location picked yet on a new Item: a form value cannot hold null.
   const kind: Kind | '' = item?.kind ?? '';
   const itemLocation: ItemLocation | '' = item?.location ?? '';
 
@@ -93,7 +97,8 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
           input: {
             ...value,
             kind: value.kind || null,
-            location: value.location || null,
+            // The field's validator already refused ''.
+            location: locationSchema.parse(value.location),
             // A cleared date input means today rather than an error.
             storedAt: value.storedAt || today,
             expirationDate: value.expirationDate || null,
@@ -207,29 +212,45 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             )}
           </form.Field>
 
-          <form.Field name="location">
+          <form.Field
+            name="location"
+            validators={{
+              onSubmit: ({ value }) => (value ? undefined : 'L’emplacement est requis.'),
+            }}
+          >
             {(field) => (
               <IonItem>
-                <IonSelect
-                  label="Emplacement"
-                  interface="popover"
-                  value={field.state.value}
-                  onIonChange={(event) => {
-                    const picked = locationSchema.safeParse(event.detail.value);
-                    field.handleChange(picked.success ? picked.data : '');
-                    // A new Location starts a new Stored Date, still editable before saving; going
-                    // back to the saved Location restores the saved one.
-                    const back = item && (picked.success ? picked.data : null) === item.location;
-                    form.setFieldValue('storedAt', back ? item.storedAt : today);
-                  }}
-                >
-                  <IonSelectOption value="">Aucun</IonSelectOption>
-                  {locations.map((option) => (
-                    <IonSelectOption key={option} value={option}>
-                      {locationLabels[option]}
-                    </IonSelectOption>
-                  ))}
-                </IonSelect>
+                <div className="location-field">
+                  <span id="location-label" className="location-label">
+                    Emplacement
+                  </span>
+                  <IonSegment
+                    aria-labelledby="location-label"
+                    value={field.state.value || undefined}
+                    onIonChange={(event) => {
+                      const picked = locationSchema.safeParse(event.detail.value);
+                      if (!picked.success) {
+                        return;
+                      }
+                      field.handleChange(picked.data);
+                      // A new Location starts a new Stored Date, still editable before saving; going
+                      // back to the saved Location restores the saved one.
+                      const back = item && picked.data === item.location;
+                      form.setFieldValue('storedAt', back ? item.storedAt : today);
+                    }}
+                  >
+                    {locations.map((option) => (
+                      <IonSegmentButton key={option} value={option}>
+                        <IonLabel>{locationLabels[option]}</IonLabel>
+                      </IonSegmentButton>
+                    ))}
+                  </IonSegment>
+                  {field.state.meta.errors.length > 0 && (
+                    <IonNote color="danger">
+                      {field.state.meta.errors.map(String).join(' ')}
+                    </IonNote>
+                  )}
+                </div>
               </IonItem>
             )}
           </form.Field>

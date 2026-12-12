@@ -47,14 +47,14 @@ describe('items', () => {
         ...tomatoes,
         notes: 'Étagère du haut',
         kind: null,
-        location: null,
+        location: 'freezer',
         expirationDate: null,
       }),
     );
     expect(itemResponseSchema.parse(await updated.json()).item).toMatchObject({
       notes: 'Étagère du haut',
       kind: null,
-      location: null,
+      location: 'freezer',
       expirationDate: null,
     });
 
@@ -71,6 +71,7 @@ describe('items', () => {
       { ...tomatoes, expirationDate: '2027-02-30' },
       { ...tomatoes, kind: 'frozen' },
       { ...tomatoes, location: 'counter' },
+      { ...tomatoes, location: null },
       { ...tomatoes, storedAt: '2026-13-01' },
     ]) {
       expect((await request('/api/items', json('POST', input))).status).toBe(400);
@@ -87,20 +88,16 @@ describe('items', () => {
 });
 
 describe('photos', () => {
-  it('keeps the Location and Stored Date when an older app version saves without them', async () => {
+  it('keeps the Stored Date when an older app version saves without it', async () => {
     const item = await create();
-    const { location: _, storedAt: __, ...older } = tomatoes;
+    const { storedAt: _, ...older } = tomatoes;
 
     const updated = await request(`/api/items/${item.id}`, json('PUT', older));
-    expect(itemResponseSchema.parse(await updated.json()).item).toMatchObject({
-      location: 'cupboard',
-      storedAt: '2026-06-01',
-    });
+    expect(itemResponseSchema.parse(await updated.json()).item.storedAt).toBe('2026-06-01');
 
     const created = itemResponseSchema.parse(
       await (await request('/api/items', json('POST', older))).json(),
     ).item;
-    expect(created.location).toBeNull();
     expect(created.storedAt).toBe(created.createdAt.slice(0, 10));
   });
 

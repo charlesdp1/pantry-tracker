@@ -29,6 +29,13 @@
       "when": 1797103775588,
       "tag": "0003_item_stored_at",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797104422376,
+      "tag": "0004_item_location_required",
+      "breakpoints": true
     }
   ]
 }

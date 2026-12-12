@@ -74,6 +74,27 @@ ion-input input::-webkit-date-and-time-value {
   line-height: 38px;
 }
 
+/* A segment has no built-in label, so the label is stacked above it like the inputs' labels. */
+.location-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-block: 10px;
+}
+
+.location-label {
+  font-size: 0.75rem;
+}
+
+.location-field ion-segment-button {
+  min-height: 44px;
+}
+
+.location-field ion-note {
+  font-size: 0.75rem;
+}
+
 /* iOS grouped-list section label, aligned with the inset list's text. */
 .location-header {
   margin: 20px 32px -8px;
