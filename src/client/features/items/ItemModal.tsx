@@ -19,18 +19,21 @@ import {
   IonTextarea,
   IonTitle,
   IonToolbar,
+  useIonLoading,
   useIonToast,
 } from '@ionic/react';
 import { useForm } from '@tanstack/react-form';
-import { camera, close, trash } from 'ionicons/icons';
+import { barcodeOutline, camera, checkmark, close, trash } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { kindSchema, kinds, locationSchema, locations } from '../../../shared/schemas/items';
 import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { PhotoSaveError, useDeleteItem, useSaveItem } from './api';
+import { BarcodeScanner } from './BarcodeScanner';
 import { kindDisplay } from './kinds';
 import { locationLabels } from './locations';
+import { lookupProduct } from './openFoodFacts';
 import type { PhotoChange } from './api';
 import { resizePhoto } from './resizePhoto';
 
@@ -65,8 +68,11 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const save = useSaveItem();
   const remove = useDeleteItem();
   const [presentToast] = useIonToast();
+  const [presentLoading, dismissLoading] = useIonLoading();
   const today = useToday();
   const fileInput = useRef<HTMLInputElement>(null);
+  const nameInput = useRef<HTMLIonInputElement>(null);
+  const [scanning, setScanning] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState(false);
   const [photo, setPhoto] = useState<PhotoDraft>({
@@ -135,6 +141,36 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     }
   }
 
+  async function fillFromBarcode(barcode: string) {
+    setScanning(false);
+    await presentLoading({ message: 'Recherche du produit…' });
+    const product = await lookupProduct(barcode).catch(() => 'failed' as const);
+    const productPhoto =
+      product !== 'failed' && product?.imageUrl
+        ? // A missing Photo only leaves one more thing to add by hand, so its failure stays silent.
+          await downloadPhoto(product.imageUrl).catch(() => null)
+        : null;
+    await dismissLoading();
+
+    if (product === 'failed' || !product) {
+      void presentToast({
+        message: product ? 'Recherche impossible, réessayez.' : 'Produit introuvable.',
+        duration: 3000,
+        position: 'top',
+      });
+      return;
+    }
+    if (product.name) {
+      form.setFieldValue('name', product.name);
+    } else {
+      void nameInput.current?.setFocus();
+    }
+    if (productPhoto) {
+      releasePreview();
+      setPhoto({ change: productPhoto, previewUrl: URL.createObjectURL(productPhoto) });
+    }
+  }
+
   function releasePreview() {
     if (photo.previewUrl?.startsWith('blob:')) {
       URL.revokeObjectURL(photo.previewUrl);
@@ -175,6 +211,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             {(field) => (
               <IonItem>
                 <IonInput
+                  ref={nameInput}
                   label="Nom"
                   labelPlacement="stacked"
                   value={field.state.value}
@@ -364,11 +401,30 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
 
       <IonFooter>
         <IonToolbar className="ion-padding-horizontal">
-          <IonButton expand="block" disabled={busy} onClick={() => void form.handleSubmit()}>
-            {save.isPending ? 'Enregistrement…' : 'Enregistrer'}
-          </IonButton>
+          <div className="form-actions">
+            {!item && (
+              <IonButton fill="outline" disabled={busy} onClick={() => setScanning(true)}>
+                <IonIcon slot="start" icon={barcodeOutline} />
+                Scan
+              </IonButton>
+            )}
+            <IonButton disabled={busy} onClick={() => void form.handleSubmit()}>
+              <IonIcon slot="start" icon={checkmark} />
+              {save.isPending ? 'Enregistrement…' : 'Enregistrer'}
+            </IonButton>
+          </div>
         </IonToolbar>
       </IonFooter>
+
+      <BarcodeScanner
+        isOpen={scanning}
+        onScan={(barcode) => void fillFromBarcode(barcode)}
+        onError={() => {
+          setScanning(false);
+          showError('Impossible d’utiliser la caméra.');
+        }}
+        onClose={() => setScanning(false)}
+      />
 
       <PhotoViewer
         url={viewingPhoto ? photo.previewUrl : null}
@@ -414,4 +470,12 @@ function PhotoViewer({ url, onClose }: { url: string | null; onClose: () => void
       </IonContent>
     </IonModal>
   );
+}
+
+async function downloadPhoto(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Photo download failed: ${response.status}`);
+  }
+  return resizePhoto(await response.blob());
 }

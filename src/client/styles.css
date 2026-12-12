@@ -255,3 +255,66 @@ ion-label p.expiration-expiringSoon {
   margin: 8px 20px 0;
   text-transform: none;
 }
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.form-actions ion-button:last-child {
+  flex: 1;
+}
+
+.barcode-scanner ion-content {
+  --background: #000;
+}
+
+.barcode-scanner-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Only an aiming aid: the whole frame is decoded. The huge shadow dims everything around it. */
+.barcode-scanner-target {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: min(80vw, 360px);
+  aspect-ratio: 2 / 1;
+  border: 3px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+
+.barcode-scanner-hint {
+  position: absolute;
+  top: calc(40% + min(20vw, 90px) + 16px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: #fff;
+  font-size: 17px;
+  text-align: center;
+}
+
+/* Bottom centre keeps it under the thumb, unlike the Photo viewer's corner button. */
+.barcode-scanner-close {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 32px);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ion-text-color);
+  font-size: 28px;
+  transform: translateX(-50%);
+}

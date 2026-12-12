@@ -1,7 +1,7 @@
 const maxSide = 1200;
 
 // Resizing here keeps uploads small and keeps image work off the Worker (ADR 0001).
-export async function resizePhoto(file: File): Promise<Blob> {
+export async function resizePhoto(file: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
