@@ -34,11 +34,15 @@ export const itemInputSchema = z.object({
   // Optional for the same reason: omitted, it is today on create and the stored one on update.
   storedAt: z.iso.date().optional(),
   expirationDate: z.iso.date().nullable(),
+  // Optional so an older app version, which omits it, cannot reopen or reseal an Item: omitted, it
+  // is sealed on create and unchanged on update.
+  openedAt: z.iso.date().nullable().optional(),
 });
 export type ItemInput = z.infer<typeof itemInputSchema>;
 
 const itemSchema = itemInputSchema.extend({
   storedAt: z.iso.date(),
+  openedAt: z.iso.date().nullable(),
   id: z.uuid(),
   photoId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),

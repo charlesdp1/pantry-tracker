@@ -115,12 +115,19 @@ ion-input input::-webkit-date-and-time-value {
 }
 
 /* Higher specificity than Ionic's `ion-label p` colour. */
+ion-label p.opened,
 ion-label p.expiration {
   display: inline-block;
   margin-top: 4px;
   border-radius: 6px;
   padding: 2px 6px;
   font-size: 0.8125rem;
+}
+
+ion-label p.opened {
+  margin-right: 4px;
+  background: var(--ion-color-light);
+  color: var(--ion-color-medium-shade);
 }
 
 ion-label p.expiration-expired {
@@ -131,6 +138,16 @@ ion-label p.expiration-expired {
 ion-label p.expiration-expiringSoon {
   background: #f5e3bd;
   color: #7f5310;
+}
+
+ion-button.mark-opened {
+  flex: 1;
+  margin-block: 8px;
+}
+
+.mark-opened-emoji {
+  margin-inline-end: 6px;
+  font-size: 1.25rem;
 }
 
 /* A square crop is enough to recognise the Photo; tapping it shows the whole Photo. */

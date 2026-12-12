@@ -1,0 +1,1 @@
+ALTER TABLE `items` ADD `opened_at` text;

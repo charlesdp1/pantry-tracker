@@ -8,6 +8,7 @@ import {
 } from '@ionic/react';
 import { trash } from 'ionicons/icons';
 import { useRef } from 'react';
+import type { MouseEvent } from 'react';
 import { daysBetween, expirationStatus } from '../../../shared/expiration';
 import type { ExpirationStatus } from '../../../shared/expiration';
 import type { Item } from '../../../shared/schemas/items';
@@ -17,15 +18,23 @@ import { kindOf } from './kinds';
 export function ItemRow({
   item,
   today,
-  onOpen,
+  onEdit,
+  onOpenItem,
   onDelete,
 }: {
   item: Item;
   today: string;
-  onOpen: () => void;
+  onEdit: () => void;
+  onOpenItem: (row: HTMLIonItemSlidingElement) => void;
   onDelete: (row: HTMLIonItemSlidingElement) => void;
 }) {
   const rowRef = useRef<HTMLIonItemSlidingElement>(null);
+
+  function requestOpen() {
+    if (rowRef.current) {
+      onOpenItem(rowRef.current);
+    }
+  }
 
   function requestDelete() {
     if (rowRef.current) {
@@ -33,14 +42,28 @@ export function ItemRow({
     }
   }
 
+  function closeOnEmptyTap(event: MouseEvent<HTMLIonItemOptionsElement>) {
+    if (event.target === event.currentTarget) {
+      void rowRef.current?.close();
+    }
+  }
+
   return (
     <IonItemSliding ref={rowRef}>
-      <IonItem button onClick={onOpen}>
+      {!item.openedAt && (
+        <IonItemOptions side="start" onIonSwipe={requestOpen} onClick={closeOnEmptyTap}>
+          <IonItemOption color="primary" expandable onClick={requestOpen}>
+            Ouvrir
+          </IonItemOption>
+        </IonItemOptions>
+      )}
+      <IonItem button onClick={onEdit}>
         <span slot="start" className="kind-emoji" aria-hidden="true">
           {kindOf(item.kind).emoji}
         </span>
         <IonLabel>
           <h2>{item.name}</h2>
+          {item.openedAt && <p className="opened">Ouvert</p>}
           <ExpirationHint
             date={item.expirationDate}
             status={expirationStatus(item.expirationDate, today)}
@@ -53,15 +76,7 @@ export function ItemRow({
       </IonItem>
       {/* ionSwipe fires on a full swipe over the expandable option. While the row is open, Ionic
           lets taps on the Item fall through to the options' empty area: closing there matches iOS. */}
-      <IonItemOptions
-        side="end"
-        onIonSwipe={requestDelete}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
-            void rowRef.current?.close();
-          }
-        }}
-      >
+      <IonItemOptions side="end" onIonSwipe={requestDelete} onClick={closeOnEmptyTap}>
         <IonItemOption color="danger" expandable onClick={requestDelete}>
           {/* Ionic keeps an aria-label set on the option on its host, away from the inner button. */}
           <IonIcon slot="icon-only" icon={trash} aria-label="Supprimer" />

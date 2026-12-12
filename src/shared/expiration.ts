@@ -35,6 +35,29 @@ export function addDays(day: string, days: number) {
 export const daysBetween = (from: string, to: string) =>
   Math.round((utcDay(to) - utcDay(from)) / dayMs);
 
+const keepsOpenDays = [3, 5, 7, 14, 21, 28];
+
+export type Opening = { openedAt: string; expirationDate: string };
+
+// The durations offered when Opening an Item. Opening never pushes the Expiration Date later, so a
+// duration ending on or after the current one would leave it unchanged: those collapse into a single
+// choice that keeps it (`days: null`).
+export function openingChoices(
+  expirationDate: string | null,
+  today: string,
+): Array<{ days: number | null; opening: Opening }> {
+  const shortening = keepsOpenDays.flatMap((days) => {
+    const keepsUntil = addDays(today, days);
+    return !expirationDate || keepsUntil < expirationDate
+      ? [{ days, opening: { openedAt: today, expirationDate: keepsUntil } }]
+      : [];
+  });
+  if (!expirationDate || shortening.length === keepsOpenDays.length) {
+    return shortening;
+  }
+  return [...shortening, { days: null, opening: { openedAt: today, expirationDate } }];
+}
+
 type Sortable = { expirationDate: string | null; storedAt: string; name: string };
 
 const isUrgent = (item: Sortable, today: string) => {

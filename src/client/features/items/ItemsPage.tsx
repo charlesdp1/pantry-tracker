@@ -19,25 +19,27 @@ import { add, settingsOutline } from 'ionicons/icons';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { compareItems } from '../../../shared/expiration';
-import { kinds, locations } from '../../../shared/schemas/items';
+import type { Opening } from '../../../shared/expiration';
+import { itemInputSchema, kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { SettingsModal } from '../reminders/SettingsModal';
-import { itemsQuery, useDeleteItem } from './api';
+import { itemsQuery, useDeleteItem, useSaveItem } from './api';
 import { DeleteItemAlert } from './DeleteItemAlert';
 import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
 import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
+import { OpenItemSheet } from './OpenItemSheet';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;
 // `null` shows every Item; 'other' shows Items without a Kind.
 type KindFilter = Kind | 'other' | null;
-// The row stays open behind the alert, so cancelling can slide it back.
-type Deleting = { item: Item; row: HTMLIonItemSlidingElement } | null;
+// The row stays open behind the alert or sheet, so cancelling can slide it back.
+type Swiped = { item: Item; row: HTMLIonItemSlidingElement } | null;
 
 const groupOf = (item: Item) => item.kind ?? 'other';
 
@@ -46,7 +48,9 @@ export function ItemsPage() {
   const [editing, setEditing] = useState<Editing>(undefined);
   const [filter, setFilter] = useState<KindFilter>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [deleting, setDeleting] = useState<Deleting>(null);
+  const [opening, setOpening] = useState<Swiped>(null);
+  const [deleting, setDeleting] = useState<Swiped>(null);
+  const save = useSaveItem();
   const remove = useDeleteItem();
   const showError = useErrorToast();
   const today = useToday();
@@ -63,6 +67,16 @@ export function ItemsPage() {
     const sectionItems = shown.filter((item) => item.location === itemLocation);
     return sectionItems.length > 0 ? [{ itemLocation, items: sectionItems }] : [];
   });
+
+  async function openItem(item: Item, opening: Opening) {
+    try {
+      // Parsing keeps only the fields an Item is saved with.
+      const input = itemInputSchema.parse({ ...item, ...opening });
+      await save.mutateAsync({ id: item.id, input, photo: undefined });
+    } catch (error) {
+      showError(errorMessage(error));
+    }
+  }
 
   async function deleteItem(item: Item) {
     try {
@@ -151,7 +165,8 @@ export function ItemsPage() {
                       key={item.id}
                       item={item}
                       today={today}
-                      onOpen={() => setEditing(item)}
+                      onEdit={() => setEditing(item)}
+                      onOpenItem={(row) => setOpening({ item, row })}
                       onDelete={(row) => setDeleting({ item, row })}
                     />
                   ))}
@@ -168,6 +183,17 @@ export function ItemsPage() {
       </IonContent>
 
       <ItemModal item={editing} onClose={() => setEditing(undefined)} />
+      {opening && (
+        <OpenItemSheet
+          expirationDate={opening.item.expirationDate}
+          today={today}
+          onPick={(picked) => void openItem(opening.item, picked)}
+          onDismiss={() => {
+            void opening.row.close();
+            setOpening(null);
+          }}
+        />
+      )}
       {deleting && (
         <DeleteItemAlert
           item={deleting.item}

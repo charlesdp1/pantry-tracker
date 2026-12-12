@@ -9,7 +9,7 @@ The single shared collection of everything the household has on hand. One per ho
 _Avoid_: Inventory, stock
 
 **Item**:
-One thing in the Pantry: a name, optional notes, an optional Kind, a Location, a Stored Date, an optional Expiration Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
+One thing in the Pantry: a name, optional notes, an optional Kind, a Location, a Stored Date, an optional Expiration Date, an optional Opened Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
 _Avoid_: Product, entry, food
 
 **Kind**:
@@ -25,8 +25,16 @@ The day an Item went into its current Location, telling how long it has been the
 _Avoid_: Added date, created date, prepared date
 
 **Expiration Date**:
-The date after which an Item should not be used. Optional: some Items (salt, spices) have none.
+The date after which an Item should not be used. Optional: some Items (salt, spices) have none. Not necessarily the printed date: Opening an Item can bring it earlier.
 _Avoid_: Best-before, expiry, due date
+
+**Opening**:
+Marking an Item as opened. The household picks how many days it keeps once open; its Expiration Date becomes that many days from the Opened Date, unless the existing one comes sooner.
+_Avoid_: Unsealing, starting
+
+**Opened Date**:
+The day an Item was opened. Optional: an Item without one is still sealed. Shown as "Ouvert le" in the UI.
+_Avoid_: Open date, opened flag
 
 **Photo**:
 An optional picture attached to an Item, at most one per Item. It goes away with its Item.

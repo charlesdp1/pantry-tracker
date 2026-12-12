@@ -38,8 +38,8 @@ async function create(input = tomatoes) {
 
 describe('items', () => {
   it('creates, lists, updates and deletes an Item', async () => {
-    const item = await create();
-    expect(item).toMatchObject({ kind: 'canned', location: 'cupboard' });
+    const item = await create({ ...tomatoes, openedAt: '2026-07-01' });
+    expect(item).toMatchObject({ kind: 'canned', location: 'cupboard', openedAt: '2026-07-01' });
 
     const updated = await request(
       `/api/items/${item.id}`,
@@ -49,6 +49,7 @@ describe('items', () => {
         kind: null,
         location: 'freezer',
         expirationDate: null,
+        openedAt: null,
       }),
     );
     expect(itemResponseSchema.parse(await updated.json()).item).toMatchObject({
@@ -56,6 +57,7 @@ describe('items', () => {
       kind: null,
       location: 'freezer',
       expirationDate: null,
+      openedAt: null,
     });
 
     const list = itemListResponseSchema.parse(await (await request('/api/items')).json());
@@ -88,17 +90,21 @@ describe('items', () => {
 });
 
 describe('photos', () => {
-  it('keeps the Stored Date when an older app version saves without it', async () => {
-    const item = await create();
+  it('keeps the Stored and Opened Dates when an older app version saves without them', async () => {
+    const item = await create({ ...tomatoes, openedAt: '2026-07-01' });
     const { storedAt: _, ...older } = tomatoes;
 
     const updated = await request(`/api/items/${item.id}`, json('PUT', older));
-    expect(itemResponseSchema.parse(await updated.json()).item.storedAt).toBe('2026-06-01');
+    expect(itemResponseSchema.parse(await updated.json()).item).toMatchObject({
+      storedAt: '2026-06-01',
+      openedAt: '2026-07-01',
+    });
 
     const created = itemResponseSchema.parse(
       await (await request('/api/items', json('POST', older))).json(),
     ).item;
     expect(created.storedAt).toBe(created.createdAt.slice(0, 10));
+    expect(created.openedAt).toBeNull();
   });
 
   it('replaces a Photo and removes it with its Item', async () => {

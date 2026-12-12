@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareItems, daysBetween, expirationStatus } from './expiration';
+import { compareItems, daysBetween, expirationStatus, openingChoices } from './expiration';
 
 describe('expirationStatus', () => {
   const today = '2027-02-25';
@@ -38,5 +38,34 @@ describe('compareItems', () => {
 describe('daysBetween', () => {
   it('counts calendar days across a month and a time change', () => {
     expect(daysBetween('2027-02-25', '2027-03-15')).toBe(18);
+  });
+});
+
+describe('openingChoices', () => {
+  const today = '2027-02-25';
+  const offered = (expirationDate: string | null) =>
+    openingChoices(expirationDate, today).map(({ days, opening }) => [
+      days,
+      opening.expirationDate,
+    ]);
+
+  it('offers every duration when none reaches the Expiration Date', () => {
+    expect(offered(null)).toHaveLength(6);
+    expect(offered('2027-04-01').at(-1)).toEqual([28, '2027-03-25']);
+  });
+
+  it('collapses durations reaching the Expiration Date into keeping it', () => {
+    expect(offered('2027-03-04')).toEqual([
+      [3, '2027-02-28'],
+      [5, '2027-03-02'],
+      [null, '2027-03-04'],
+    ]);
+    expect(offered(today)).toEqual([[null, today]]);
+  });
+
+  it('records today as the Opened Date for every choice', () => {
+    for (const { opening } of openingChoices('2027-03-04', today)) {
+      expect(opening.openedAt).toBe(today);
+    }
   });
 });

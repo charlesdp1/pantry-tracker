@@ -22,6 +22,7 @@ export function itemRepository(database: D1Database) {
       const item = {
         ...input,
         storedAt: input.storedAt ?? now.slice(0, 10),
+        openedAt: input.openedAt ?? null,
         id: crypto.randomUUID(),
         photoId: null,
         createdAt: now,

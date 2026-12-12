@@ -35,6 +35,7 @@ import { DeleteItemAlert } from './DeleteItemAlert';
 import { kindDisplay } from './kinds';
 import { locationLabels } from './locations';
 import { lookupProduct } from './openFoodFacts';
+import { OpenItemSheet } from './OpenItemSheet';
 import type { PhotoChange } from './api';
 import { resizePhoto } from './resizePhoto';
 
@@ -76,6 +77,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const nameInput = useRef<HTMLIonInputElement>(null);
   const [scanning, setScanning] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [choosingDuration, setChoosingDuration] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState(false);
   const [photo, setPhoto] = useState<PhotoDraft>({
     change: undefined,
@@ -94,6 +96,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       location: itemLocation,
       storedAt: item?.storedAt ?? today,
       expirationDate: item?.expirationDate ?? '',
+      openedAt: item?.openedAt ?? '',
     },
     onSubmit: async ({ value }) => {
       try {
@@ -107,6 +110,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             // A cleared date input means today rather than an error.
             storedAt: value.storedAt || today,
             expirationDate: value.expirationDate || null,
+            openedAt: value.openedAt || null,
           },
           photo: photo.change,
         });
@@ -331,6 +335,46 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             )}
           </form.Field>
 
+          <form.Field name="openedAt">
+            {(field) =>
+              field.state.value ? (
+                <IonItem>
+                  <IonInput
+                    type="date"
+                    label="Ouvert le"
+                    labelPlacement="stacked"
+                    max={today}
+                    value={field.state.value}
+                    onIonInput={(event) => field.handleChange(event.detail.value ?? '')}
+                  />
+                  <IonButton
+                    slot="end"
+                    fill="clear"
+                    color="medium"
+                    aria-label="Retirer la date d’ouverture"
+                    onClick={() => field.handleChange('')}
+                  >
+                    <IonIcon slot="icon-only" icon={close} />
+                  </IonButton>
+                </IonItem>
+              ) : (
+                <IonItem>
+                  <IonButton
+                    className="mark-opened"
+                    size="default"
+                    fill="outline"
+                    onClick={() => setChoosingDuration(true)}
+                  >
+                    <span slot="start" className="mark-opened-emoji" aria-hidden="true">
+                      🫙
+                    </span>
+                    Marquer comme ouvert
+                  </IonButton>
+                </IonItem>
+              )
+            }
+          </form.Field>
+
           <form.Field name="notes">
             {(field) => (
               <IonItem>
@@ -429,6 +473,18 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         url={viewingPhoto ? photo.previewUrl : null}
         onClose={() => setViewingPhoto(false)}
       />
+
+      {choosingDuration && (
+        <OpenItemSheet
+          expirationDate={form.getFieldValue('expirationDate') || null}
+          today={today}
+          onPick={(opening) => {
+            form.setFieldValue('openedAt', opening.openedAt);
+            form.setFieldValue('expirationDate', opening.expirationDate);
+          }}
+          onDismiss={() => setChoosingDuration(false)}
+        />
+      )}
 
       {confirmingDelete && item && (
         <DeleteItemAlert
