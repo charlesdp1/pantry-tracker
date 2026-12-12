@@ -38,3 +38,7 @@ An Item whose Expiration Date is before today.
 **Expiring Soon**:
 An Item whose Expiration Date is today or within the next 7 days.
 _Avoid_: Almost expired, near expiry
+
+**Expiration Reminder**:
+The daily phone notification listing the Items that enter Expiring Soon that day (Expiration Date 7 days away) or reach their Expiration Date. Sent to every device that turned it on; skipped on days with nothing to list.
+_Avoid_: Alert, push, notification
