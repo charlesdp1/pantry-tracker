@@ -11,6 +11,7 @@ export const kinds = [
   'fruits',
   'vegetables',
   'grains',
+  'legumes',
   'bakery',
   'canned',
   'condiments',

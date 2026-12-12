@@ -7,6 +7,7 @@ export const kindDisplay: Record<Kind, { emoji: string; label: string }> = {
   fruits: { emoji: '🍎', label: 'Fruits' },
   vegetables: { emoji: '🥕', label: 'Légumes' },
   grains: { emoji: '🌾', label: 'Céréales et pâtes' },
+  legumes: { emoji: '🥜', label: 'Noix et légumineuses' },
   bakery: { emoji: '🍞', label: 'Boulangerie' },
   canned: { emoji: '🥫', label: 'Conserves' },
   condiments: { emoji: '🧂', label: 'Condiments et épices' },
