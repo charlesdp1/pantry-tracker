@@ -3,6 +3,7 @@
 ## Product constraints
 
 - Mobile first: the app is used almost only on phones. Design for a ~390 px wide touch screen first (thumb-reachable primary actions, touch targets of at least 44 px, no hover-only interactions), then let it scale up to desktop.
+- Both users are on iPhone: iOS Safari is the browser that must work. Check every web API against Safari (e.g. `BarcodeDetector` is unavailable there).
 - At most two users, one household, sharing one Pantry. Prefer the simple design this allows: last write wins with no conflict detection, no per-user data, no pagination, no realtime sync.
 - The UI is in French; code, docs and `GLOSSARY.md` stay in English.
 
