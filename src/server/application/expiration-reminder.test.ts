@@ -5,7 +5,7 @@ import { pushSubscriptionRepository } from '../infrastructure/push-subscription-
 import { browserSubscription } from '../test-push';
 import {
   householdToday,
-  reminderBody,
+  reminder,
   sendExpirationReminders,
   vapidPublicKey,
 } from './expiration-reminder';
@@ -27,7 +27,7 @@ describe('householdToday', () => {
   });
 });
 
-describe('reminderBody', () => {
+describe('reminder', () => {
   it('lists Items expiring today and in 7 days, sorted, and nothing else', () => {
     const items = [
       item('yogourt', '2026-12-12'),
@@ -37,24 +37,29 @@ describe('reminderBody', () => {
       item('riz', '2026-12-15'),
       item('sel', null),
     ];
-    expect(reminderBody(items, '2026-12-12')).toBe(
-      'Expire aujourd’hui : Lait, yogourt\nDans 7 jours : poulet',
-    );
+    expect(reminder(items, '2026-12-12')).toEqual({
+      title: '3 articles à surveiller',
+      body: 'Expire aujourd’hui : Lait, yogourt\nDans 7 jours : poulet',
+    });
   });
 
-  it('leaves out an empty group', () => {
-    expect(reminderBody([item('poulet', '2026-12-19')], '2026-12-12')).toBe(
-      'Dans 7 jours : poulet',
-    );
+  it('leaves out an empty group and counts a single Item in the singular', () => {
+    expect(reminder([item('poulet', '2026-12-19')], '2026-12-12')).toEqual({
+      title: '1 article à surveiller',
+      body: 'Dans 7 jours : poulet',
+    });
   });
 
   it('is null when no Item matches', () => {
-    expect(reminderBody([item('pain', '2026-12-11')], '2026-12-12')).toBeNull();
+    expect(reminder([item('pain', '2026-12-11')], '2026-12-12')).toBeNull();
   });
 
   it('shows the first four names and counts the rest', () => {
     const items = ['a', 'b', 'c', 'd', 'e', 'f'].map((name) => item(name, '2026-12-12'));
-    expect(reminderBody(items, '2026-12-12')).toBe('Expire aujourd’hui : a, b, c, d +2');
+    expect(reminder(items, '2026-12-12')).toEqual({
+      title: '6 articles à surveiller',
+      body: 'Expire aujourd’hui : a, b, c, d +2',
+    });
   });
 });
 

@@ -28,7 +28,7 @@ under `bun run dev`. Turn reminders on in Réglages, then:
   (`date -d '2027-01-05 13:00Z' +%s000`):
   `curl "http://127.0.0.1:5174/cdn-cgi/local/scheduled?cron=0+13+*+*+*&time=<ms>"`;
 - or check only the notification's layout from Chrome DevTools → Application → Service workers →
-  Push, with a payload such as `{"title":"Bouffe","body":"Expire aujourd’hui : lait"}`.
+  Push, with a payload such as `{"title":"1 article à surveiller","body":"Expire aujourd’hui : lait"}`.
 
 A phone cannot use the local server (plain HTTP over the LAN is not a secure context): use
 « Envoyer un rappel test » in production instead. On an iPhone, push works only once Bouffe is

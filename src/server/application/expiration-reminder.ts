@@ -9,7 +9,10 @@ import { pushSubscriptionRepository } from '../infrastructure/push-subscription-
 // The cron has no viewer whose local day to use, so the household's time zone stands in.
 const householdTimeZone = 'America/Toronto';
 const maxNamesPerLine = 4;
-const emptyTestBody = 'Aucun aliment à signaler aujourd’hui.';
+type Reminder = { title: string; body: string };
+
+// iOS already names the app under the title, so the title says how much needs attention.
+const emptyTest: Reminder = { title: 'Rien à surveiller', body: '' };
 
 export function householdToday(now: Date) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -34,34 +37,42 @@ function line(label: string, names: Array<string>) {
 }
 
 // Null when no Item enters Expiring Soon or reaches its Expiration Date today: nothing to send.
-export function reminderBody(items: Array<Dated>, today: string) {
+export function reminder(items: Array<Dated>, today: string): Reminder | null {
   const namesOn = (date: string) =>
     items
       .flatMap((item) => (item.expirationDate === date ? [item.name] : []))
       .sort((a, b) => a.localeCompare(b, 'fr-CA'));
-  const lines = [
-    ...line('Expire aujourd’hui', namesOn(today)),
-    ...line(`Dans ${expiringSoonDays} jours`, namesOn(addDays(today, expiringSoonDays))),
-  ];
-  return lines.length > 0 ? lines.join('\n') : null;
+  const expiring = namesOn(today);
+  const entering = namesOn(addDays(today, expiringSoonDays));
+  const count = expiring.length + entering.length;
+  if (count === 0) {
+    return null;
+  }
+  return {
+    title: `${count} ${count === 1 ? 'article' : 'articles'} à surveiller`,
+    body: [
+      ...line('Expire aujourd’hui', expiring),
+      ...line(`Dans ${expiringSoonDays} jours`, entering),
+    ].join('\n'),
+  };
 }
 
-async function todaysBody(env: Bindings, now: Date) {
+async function todaysReminder(env: Bindings, now: Date) {
   const today = householdToday(now);
   const items = await itemRepository(env.DB).withExpirationDates([
     today,
     addDays(today, expiringSoonDays),
   ]);
-  return reminderBody(items, today);
+  return reminder(items, today);
 }
 
 // False when the push service says the subscription is gone; it is then forgotten.
-async function send(env: Bindings, subscription: PushSubscriptionInput, body: string) {
+async function send(env: Bindings, subscription: PushSubscriptionInput, message: Reminder) {
   const request = await buildPushHTTPRequest({
     privateJWK: env.VAPID_PRIVATE_KEY,
     subscription,
     message: {
-      payload: { title: 'Bouffe', body },
+      payload: message,
       adminContact: 'https://pantry.charlescode.ca',
       // A newer reminder replaces one still undelivered; yesterday's is no longer worth showing.
       options: { topic: 'expiration-reminder', ttl: 12 * 60 * 60 },
@@ -84,12 +95,12 @@ async function send(env: Bindings, subscription: PushSubscriptionInput, body: st
 }
 
 export async function sendExpirationReminders(env: Bindings, now: Date) {
-  const body = await todaysBody(env, now);
-  if (!body) {
+  const message = await todaysReminder(env, now);
+  if (!message) {
     return;
   }
   const subscriptions = await pushSubscriptionRepository(env.DB).list();
-  await Promise.all(subscriptions.map((subscription) => send(env, subscription, body)));
+  await Promise.all(subscriptions.map((subscription) => send(env, subscription, message)));
 }
 
 export async function sendTestReminder(
@@ -97,7 +108,7 @@ export async function sendTestReminder(
   subscription: PushSubscriptionInput,
   now: Date,
 ) {
-  return send(env, subscription, (await todaysBody(env, now)) ?? emptyTestBody);
+  return send(env, subscription, (await todaysReminder(env, now)) ?? emptyTest);
 }
 
 const publicJwkSchema = z.object({ x: z.string(), y: z.string() });
