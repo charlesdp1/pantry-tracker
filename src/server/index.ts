@@ -1,11 +1,13 @@
 import { Hono } from 'hono';
 import { photoContentTypes } from '../shared/schemas/items';
 import { requireAccess } from './access';
-import type { AppEnv } from './bindings';
+import { sendExpirationReminders } from './application/expiration-reminder';
+import type { AppEnv, Bindings } from './bindings';
 import { fail, mediaType } from './http';
 import { itemRoutes } from './routes/items';
+import { reminderRoutes } from './routes/reminders';
 
-const app = new Hono<AppEnv>();
+export const app = new Hono<AppEnv>();
 
 const bodyTypes = new Set(['application/json', ...photoContentTypes]);
 
@@ -34,8 +36,14 @@ app.use('/api/*', async (c, next) => {
 });
 
 app.route('/api', itemRoutes);
+app.route('/api', reminderRoutes);
 app.all('/api/*', (c) => fail(c, 'notFound', 404));
 app.get('*', (c) => c.env.ASSETS.fetch(c.req.raw));
 app.onError((_error, c) => fail(c, 'serverError', 500));
 
-export default app;
+export default {
+  fetch: app.fetch,
+  scheduled: (controller, env, ctx) => {
+    ctx.waitUntil(sendExpirationReminders(env, new Date(controller.scheduledTime)));
+  },
+} satisfies ExportedHandler<Bindings>;

@@ -45,7 +45,7 @@ export async function send(path: string, init: RequestInit) {
   await requestResponse(path, init);
 }
 
-export function sendJson(method: 'POST' | 'PUT', body: unknown): RequestInit {
+export function sendJson(method: 'POST' | 'PUT' | 'DELETE', body: unknown): RequestInit {
   return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }
 

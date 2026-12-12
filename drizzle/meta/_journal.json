@@ -36,6 +36,13 @@
       "when": 1797104422376,
       "tag": "0004_item_location_required",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797106436983,
+      "tag": "0005_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }

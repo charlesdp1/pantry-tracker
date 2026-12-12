@@ -32,9 +32,14 @@ Do these once, in order, before the first release.
 5. Copy the application's AUD tag and the team domain (`https://<team>.cloudflareaccess.com`) into
    `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `cloudflare.config.ts`. Without them every API request
    fails with 500.
-6. Commit, push, `bun run deploy`.
+6. Generate the VAPID key pair for Expiration Reminders with `bunx @pushforge/builder vapid` and
+   store the printed private JWK with `bunx cf workers secrets update VAPID_PRIVATE_KEY`. The
+   public key is derived from it. Replacing the key later breaks every existing subscription:
+   each device must turn reminders off and on again.
+7. Commit, push, `bun run deploy`.
 
 Verify: signed out, the page and `/api/items` both redirect to the Access login; signed in, both
-users can add an Item with a Photo.
+users can add an Item with a Photo, and « Envoyer un rappel test » in Réglages shows a notification
+on each phone.
 
 `workersDev` and `previewUrls` stay `false` so no other URL bypasses Access.

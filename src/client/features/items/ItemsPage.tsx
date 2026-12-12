@@ -1,5 +1,6 @@
 import {
   IonButton,
+  IonButtons,
   IonContent,
   IonFab,
   IonFabButton,
@@ -16,7 +17,7 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { useQuery } from '@tanstack/react-query';
-import { add } from 'ionicons/icons';
+import { add, settingsOutline } from 'ionicons/icons';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { compareItems, daysBetween, expirationStatus } from '../../../shared/expiration';
@@ -25,6 +26,7 @@ import { kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
+import { SettingsModal } from '../reminders/SettingsModal';
 import { itemsQuery } from './api';
 import { formatAge, formatDate } from './format';
 import { ItemModal } from './ItemModal';
@@ -42,6 +44,7 @@ export function ItemsPage() {
   const items = useQuery(itemsQuery);
   const [editing, setEditing] = useState<Editing>(undefined);
   const [filter, setFilter] = useState<KindFilter>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const today = useToday();
   const all = items.data ?? [];
   const groups = [...kinds, 'other' as const].filter((group) =>
@@ -62,6 +65,11 @@ export function ItemsPage() {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Bouffe</IonTitle>
+          <IonButtons slot="end">
+            <IonButton aria-label="Réglages" onClick={() => setSettingsOpen(true)}>
+              <IonIcon slot="icon-only" icon={settingsOutline} />
+            </IonButton>
+          </IonButtons>
         </IonToolbar>
       </IonHeader>
 
@@ -157,6 +165,7 @@ export function ItemsPage() {
       </IonContent>
 
       <ItemModal item={editing} onClose={() => setEditing(undefined)} />
+      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </IonPage>
   );
 }

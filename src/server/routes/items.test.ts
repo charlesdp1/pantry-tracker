@@ -6,7 +6,7 @@ import {
   maxPhotoBytes,
 } from '../../shared/schemas/items';
 import type { ItemInput } from '../../shared/schemas/items';
-import app from '../index';
+import { app } from '../index';
 
 const origin = 'http://localhost';
 const request = (path: string, init?: RequestInit, bindings = env) =>

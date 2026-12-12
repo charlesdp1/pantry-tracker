@@ -1,4 +1,4 @@
-const expiringSoonDays = 7;
+export const expiringSoonDays = 7;
 
 export type ExpirationStatus = 'expired' | 'expiringSoon' | 'fresh' | 'undated';
 
@@ -28,7 +28,7 @@ const utcDay = (day: string) => {
   return Date.UTC(year, month - 1, date);
 };
 
-function addDays(day: string, days: number) {
+export function addDays(day: string, days: number) {
   return new Date(utcDay(day) + days * dayMs).toISOString().slice(0, 10);
 }
 

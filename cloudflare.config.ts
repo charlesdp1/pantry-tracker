@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 
 // Shared with scripts/d1-migrate.ts; local development keys its simulated database by it too.
 export const databaseId = '3f865ad7-20c2-4fbc-ac2c-a3fb7f5991f7';
@@ -17,6 +17,8 @@ export default defineConfig((ctx) => {
       previewUrls: false,
       domains: ['pantry.charlescode.ca'],
       observability: { enabled: true },
+      // Expiration Reminders: 8:00 in Montréal in winter, 9:00 in summer (cron runs in UTC).
+      triggers: [triggers.scheduled({ schedule: '0 13 * * *' })],
       assets: { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api/*'] },
       env: {
         // Only non-production modes skip the Access check; production always verifies the token.
@@ -32,6 +34,8 @@ export default defineConfig((ctx) => {
         DB: bindings.d1({ name: 'pantry-tracker', id: databaseId }),
         PHOTOS: bindings.r2({ name: 'pantry-tracker-photos' }),
         ASSETS: bindings.assets(),
+        // Locally from `.dev.vars`; see docs/development.md.
+        VAPID_PRIVATE_KEY: bindings.secret(),
       },
     },
   };

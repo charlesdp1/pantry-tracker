@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@ionic/react": "9.1.0",
+    "@pushforge/builder": "2.0.5",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.108.7",
     "drizzle-orm": "0.45.4",
