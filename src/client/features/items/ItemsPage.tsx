@@ -61,7 +61,7 @@ export function ItemsPage() {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Garde-manger</IonTitle>
+          <IonTitle>Bouffe</IonTitle>
         </IonToolbar>
       </IonHeader>
 
@@ -77,7 +77,7 @@ export function ItemsPage() {
 
         <IonHeader collapse="condense">
           <IonToolbar>
-            <IonTitle size="large">Garde-manger</IonTitle>
+            <IonTitle size="large">Bouffe</IonTitle>
           </IonToolbar>
         </IonHeader>
 
@@ -97,7 +97,7 @@ export function ItemsPage() {
           )}
           {items.isSuccess && items.data.length === 0 && (
             <p className="ion-padding muted">
-              Le garde-manger est vide. Ajoutez un premier article avec le bouton ci-dessous.
+              Rien en réserve pour l’instant. Ajoutez un premier article avec le bouton ci-dessous.
             </p>
           )}
           {groups.length > 1 && (

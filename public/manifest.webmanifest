@@ -1,6 +1,6 @@
 {
-  "name": "Garde-manger",
-  "short_name": "Garde-manger",
+  "name": "Bouffe",
+  "short_name": "Bouffe",
   "lang": "fr-CA",
   "start_url": "/",
   "display": "standalone",
