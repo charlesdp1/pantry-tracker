@@ -7,7 +7,8 @@ bun run dev          # http://127.0.0.1:5174, no login
 ```
 
 Local D1 and R2 state lives in ignored `.cloudflare/state/`. Port 5174 is fixed so it never collides
-with clinic-ops on 5173.
+with clinic-ops on 5173. When Vite reports another dev process for this project, reuse that
+server.
 
 ## Expiration Reminders
 
