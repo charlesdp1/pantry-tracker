@@ -22,6 +22,7 @@ import { camera, close, trash } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { kindSchema, kinds, locationSchema, locations } from '../../../shared/schemas/items';
 import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
+import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { PhotoSaveError, useDeleteItem, useSaveItem } from './api';
 import { kindDisplay } from './kinds';
@@ -60,6 +61,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const save = useSaveItem();
   const remove = useDeleteItem();
   const [presentToast] = useIonToast();
+  const today = useToday();
   const fileInput = useRef<HTMLInputElement>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState(false);
@@ -81,6 +83,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       notes: item?.notes ?? '',
       kind,
       location: itemLocation,
+      storedAt: item?.storedAt ?? today,
       expirationDate: item?.expirationDate ?? '',
     },
     onSubmit: async ({ value }) => {
@@ -91,6 +94,8 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             ...value,
             kind: value.kind || null,
             location: value.location || null,
+            // A cleared date input means today rather than an error.
+            storedAt: value.storedAt || today,
             expirationDate: value.expirationDate || null,
           },
           photo: photo.change,
@@ -212,6 +217,10 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                   onIonChange={(event) => {
                     const picked = locationSchema.safeParse(event.detail.value);
                     field.handleChange(picked.success ? picked.data : '');
+                    // A new Location starts a new Stored Date, still editable before saving; going
+                    // back to the saved Location restores the saved one.
+                    const back = item && (picked.success ? picked.data : null) === item.location;
+                    form.setFieldValue('storedAt', back ? item.storedAt : today);
                   }}
                 >
                   <IonSelectOption value="">Aucun</IonSelectOption>
@@ -221,6 +230,21 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                     </IonSelectOption>
                   ))}
                 </IonSelect>
+              </IonItem>
+            )}
+          </form.Field>
+
+          <form.Field name="storedAt">
+            {(field) => (
+              <IonItem>
+                <IonInput
+                  type="date"
+                  label="Rangé le"
+                  labelPlacement="stacked"
+                  max={today}
+                  value={field.state.value}
+                  onIonInput={(event) => field.handleChange(event.detail.value ?? '')}
+                />
               </IonItem>
             )}
           </form.Field>

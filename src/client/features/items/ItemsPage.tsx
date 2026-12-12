@@ -19,14 +19,14 @@ import { useQuery } from '@tanstack/react-query';
 import { add } from 'ionicons/icons';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
-import { compareItems, expirationStatus } from '../../../shared/expiration';
+import { compareItems, daysBetween, expirationStatus } from '../../../shared/expiration';
 import type { ExpirationStatus } from '../../../shared/expiration';
 import { kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { itemsQuery } from './api';
-import { formatDate } from './format';
+import { formatAge, formatDate } from './format';
 import { ItemModal } from './ItemModal';
 import { kindDisplay, kindOf, otherKind } from './kinds';
 import { locationLabels, noLocationLabel } from './locations';
@@ -50,7 +50,7 @@ export function ItemsPage() {
   // The chosen Kind's last Item may have been deleted or changed.
   const active = filter && groups.includes(filter) ? filter : null;
   const shown = (active ? all.filter((item) => groupOf(item) === active) : all).toSorted(
-    compareItems,
+    compareItems(today),
   );
   const sections = [...locations, null].flatMap((itemLocation) => {
     const sectionItems = shown.filter((item) => item.location === itemLocation);
@@ -135,12 +135,15 @@ export function ItemsPage() {
                       </span>
                       <IonLabel>
                         <h2>{item.name}</h2>
+                        <ExpirationHint
+                          date={item.expirationDate}
+                          status={expirationStatus(item.expirationDate, today)}
+                        />
                         {item.notes && <p>{item.notes}</p>}
                       </IonLabel>
-                      <ExpirationLabel
-                        date={item.expirationDate}
-                        status={expirationStatus(item.expirationDate, today)}
-                      />
+                      <span slot="end" className="stored-age">
+                        {formatAge(Math.max(0, daysBetween(item.storedAt, today)))}
+                      </span>
                     </IonItem>
                   ))}
                 </IonList>
@@ -182,12 +185,14 @@ function FilterChip({
   );
 }
 
-function ExpirationLabel({ date, status }: { date: string | null; status: ExpirationStatus }) {
+// Only Expired and Expiring Soon Items show their Expiration Date on the list.
+function ExpirationHint({ date, status }: { date: string | null; status: ExpirationStatus }) {
+  if (!date || (status !== 'expired' && status !== 'expiringSoon')) {
+    return null;
+  }
   return (
-    <span slot="end" className={`expiration expiration-${status}`}>
-      {status === 'expired' && <strong>Expiré</strong>}
-      {status === 'expiringSoon' && <strong>Bientôt</strong>}
-      {date ? formatDate(date) : 'Sans date'}
-    </span>
+    <p className={`expiration expiration-${status}`}>
+      {status === 'expired' ? 'Expiré le' : 'Expire le'} {formatDate(date)}
+    </p>
   );
 }

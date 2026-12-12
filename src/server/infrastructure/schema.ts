@@ -7,6 +7,7 @@ export const items = sqliteTable('items', {
   notes: text('notes').notNull().default(''),
   kind: text('kind', { enum: kinds }),
   location: text('location', { enum: locations }),
+  storedAt: text('stored_at').notNull(),
   expirationDate: text('expiration_date'),
   photoId: text('photo_id'),
   createdAt: text('created_at').notNull(),

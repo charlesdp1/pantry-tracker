@@ -21,24 +21,38 @@ export function localDate(date: Date) {
 
 // Calendar arithmetic in UTC on both ends, so no time zone can shift the day. Temporal.PlainDate
 // would say this directly, but Safari lacks it.
-function addDays(day: string, days: number) {
+const dayMs = 24 * 60 * 60 * 1000;
+
+const utcDay = (day: string) => {
   const [year, month, date] = day.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
+  return Date.UTC(year, month - 1, date);
+};
+
+function addDays(day: string, days: number) {
+  return new Date(utcDay(day) + days * dayMs).toISOString().slice(0, 10);
 }
 
-// Soonest first; undated Items last, then by name.
-export function compareItems(
-  a: { expirationDate: string | null; name: string },
-  b: { expirationDate: string | null; name: string },
-) {
-  if (a.expirationDate !== b.expirationDate) {
-    if (!a.expirationDate) {
-      return 1;
-    }
-    if (!b.expirationDate) {
-      return -1;
-    }
-    return a.expirationDate < b.expirationDate ? -1 : 1;
+export const daysBetween = (from: string, to: string) =>
+  Math.round((utcDay(to) - utcDay(from)) / dayMs);
+
+type Sortable = { expirationDate: string | null; storedAt: string; name: string };
+
+const isUrgent = (item: Sortable, today: string) => {
+  const status = expirationStatus(item.expirationDate, today);
+  return status === 'expired' || status === 'expiringSoon';
+};
+
+// Expired and Expiring Soon Items first, soonest first; then the rest, longest stored first.
+export const compareItems = (today: string) => (a: Sortable, b: Sortable) => {
+  const urgentA = isUrgent(a, today);
+  const urgentB = isUrgent(b, today);
+  if (urgentA !== urgentB) {
+    return urgentA ? -1 : 1;
+  }
+  // An urgent Item always has an Expiration Date.
+  const key = (item: Sortable) => (urgentA ? (item.expirationDate ?? '') : item.storedAt);
+  if (key(a) !== key(b)) {
+    return key(a) < key(b) ? -1 : 1;
   }
   return a.name.localeCompare(b.name, 'fr-CA');
-}
+};

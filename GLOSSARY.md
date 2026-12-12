@@ -1,6 +1,6 @@
 # Pantry Tracker
 
-Tracks the food a household has on hand and when it expires, so nothing goes to waste.
+Tracks the food a household has on hand, how long it has been stored and when it expires, so nothing goes to waste.
 
 ## Language
 
@@ -9,7 +9,7 @@ The single shared collection of everything the household has on hand. One per ho
 _Avoid_: Inventory, stock
 
 **Item**:
-One thing in the Pantry: a name, optional notes, an optional Kind, an optional Location, an optional Expiration Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
+One thing in the Pantry: a name, optional notes, an optional Kind, an optional Location, a Stored Date, an optional Expiration Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
 _Avoid_: Product, entry, food
 
 **Kind**:
@@ -19,6 +19,10 @@ _Avoid_: Category, type, group, aisle
 **Location**:
 Where in the home an Item is kept: the fridge, the freezer or the cupboard. At most one per Item, picked from a fixed list. An Item with no Location is "Sans emplacement". Shown as "Emplacement" in the UI.
 _Avoid_: Place, spot, storage, shelf
+
+**Stored Date**:
+The day an Item went into its current Location, telling how long it has been there. Moving the Item to another Location (e.g. freezer to fridge to thaw) starts a new Stored Date. Shown as "Rangé le" in the UI.
+_Avoid_: Added date, created date, prepared date
 
 **Expiration Date**:
 The date after which an Item should not be used. Optional: some Items (salt, spices) have none.

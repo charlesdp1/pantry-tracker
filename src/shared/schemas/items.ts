@@ -31,12 +31,15 @@ export const itemInputSchema = z.object({
   kind: kindSchema.nullable(),
   // Optional so an app version from before Locations can still save; omitting it keeps the stored one.
   location: locationSchema.nullable().optional(),
+  // Optional for the same reason: omitted, it is today on create and the stored one on update.
+  storedAt: z.iso.date().optional(),
   expirationDate: z.iso.date().nullable(),
 });
 export type ItemInput = z.infer<typeof itemInputSchema>;
 
 const itemSchema = itemInputSchema.extend({
   location: locationSchema.nullable(),
+  storedAt: z.iso.date(),
   id: z.uuid(),
   photoId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
