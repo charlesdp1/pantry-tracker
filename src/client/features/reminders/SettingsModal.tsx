@@ -14,6 +14,7 @@ import {
 } from '@ionic/react';
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { useErrorToast } from '../../hooks/useErrorToast';
 import { ApiError, errorMessage } from '../../lib/http';
 import {
   PermissionDeniedError,
@@ -65,11 +66,9 @@ function ReminderSettings() {
   const toggle = useToggleReminders();
   const test = useTestReminder();
   const [presentToast] = useIonToast();
+  const showError = useErrorToast();
   const endpoint = subscription.data ?? null;
   const on = toggle.isPending ? toggle.variables : endpoint !== null;
-
-  const showError = (message: string) =>
-    void presentToast({ message, duration: 4000, position: 'top', color: 'danger' });
 
   return (
     <>

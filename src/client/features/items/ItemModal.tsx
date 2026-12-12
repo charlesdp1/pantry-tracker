@@ -1,5 +1,4 @@
 import {
-  IonAlert,
   IonButton,
   IonButtons,
   IonContent,
@@ -28,9 +27,11 @@ import { useRef, useState } from 'react';
 import { kindSchema, kinds, locationSchema, locations } from '../../../shared/schemas/items';
 import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
+import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
 import { PhotoSaveError, useDeleteItem, useSaveItem } from './api';
 import { BarcodeScanner } from './BarcodeScanner';
+import { DeleteItemAlert } from './DeleteItemAlert';
 import { kindDisplay } from './kinds';
 import { locationLabels } from './locations';
 import { lookupProduct } from './openFoodFacts';
@@ -68,6 +69,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const save = useSaveItem();
   const remove = useDeleteItem();
   const [presentToast] = useIonToast();
+  const showError = useErrorToast();
   const [presentLoading, dismissLoading] = useIonLoading();
   const today = useToday();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -83,9 +85,6 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   // '' stands for no Kind, or for no Location picked yet on a new Item: a form value cannot hold null.
   const kind: Kind | '' = item?.kind ?? '';
   const itemLocation: ItemLocation | '' = item?.location ?? '';
-
-  const showError = (message: string) =>
-    void presentToast({ message, color: 'danger', duration: 4000, position: 'top' });
 
   const form = useForm({
     defaultValues: {
@@ -431,16 +430,13 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         onClose={() => setViewingPhoto(false)}
       />
 
-      <IonAlert
-        isOpen={confirmingDelete}
-        header={`Supprimer « ${item?.name} » ?`}
-        message="L’article et sa photo seront supprimés définitivement."
-        buttons={[
-          { text: 'Annuler', role: 'cancel' },
-          { text: 'Supprimer', role: 'destructive', handler: () => void deleteItem() },
-        ]}
-        onDidDismiss={() => setConfirmingDelete(false)}
-      />
+      {confirmingDelete && item && (
+        <DeleteItemAlert
+          item={item}
+          onConfirm={() => void deleteItem()}
+          onDismiss={() => setConfirmingDelete(false)}
+        />
+      )}
     </>
   );
 }

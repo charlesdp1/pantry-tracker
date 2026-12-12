@@ -6,8 +6,6 @@ import {
   IonFabButton,
   IonHeader,
   IonIcon,
-  IonItem,
-  IonLabel,
   IonList,
   IonPage,
   IonRefresher,
@@ -20,23 +18,26 @@ import { useQuery } from '@tanstack/react-query';
 import { add, settingsOutline } from 'ionicons/icons';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
-import { compareItems, daysBetween, expirationStatus } from '../../../shared/expiration';
-import type { ExpirationStatus } from '../../../shared/expiration';
+import { compareItems } from '../../../shared/expiration';
 import { kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
+import { useErrorToast } from '../../hooks/useErrorToast';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { SettingsModal } from '../reminders/SettingsModal';
-import { itemsQuery } from './api';
-import { formatAge, formatDate } from './format';
+import { itemsQuery, useDeleteItem } from './api';
+import { DeleteItemAlert } from './DeleteItemAlert';
 import { ItemModal } from './ItemModal';
-import { kindDisplay, kindOf, otherKind } from './kinds';
+import { ItemRow } from './ItemRow';
+import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;
 // `null` shows every Item; 'other' shows Items without a Kind.
 type KindFilter = Kind | 'other' | null;
+// The row stays open behind the alert, so cancelling can slide it back.
+type Deleting = { item: Item; row: HTMLIonItemSlidingElement } | null;
 
 const groupOf = (item: Item) => item.kind ?? 'other';
 
@@ -45,6 +46,9 @@ export function ItemsPage() {
   const [editing, setEditing] = useState<Editing>(undefined);
   const [filter, setFilter] = useState<KindFilter>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Deleting>(null);
+  const remove = useDeleteItem();
+  const showError = useErrorToast();
   const today = useToday();
   const all = items.data ?? [];
   const groups = [...kinds, 'other' as const].filter((group) =>
@@ -59,6 +63,14 @@ export function ItemsPage() {
     const sectionItems = shown.filter((item) => item.location === itemLocation);
     return sectionItems.length > 0 ? [{ itemLocation, items: sectionItems }] : [];
   });
+
+  async function deleteItem(item: Item) {
+    try {
+      await remove.mutateAsync(item.id);
+    } catch (error) {
+      showError(errorMessage(error));
+    }
+  }
 
   return (
     <IonPage>
@@ -135,22 +147,13 @@ export function ItemsPage() {
                 )}
                 <IonList inset>
                   {sectionItems.map((item) => (
-                    <IonItem key={item.id} button onClick={() => setEditing(item)}>
-                      <span slot="start" className="kind-emoji" aria-hidden="true">
-                        {kindOf(item.kind).emoji}
-                      </span>
-                      <IonLabel>
-                        <h2>{item.name}</h2>
-                        <ExpirationHint
-                          date={item.expirationDate}
-                          status={expirationStatus(item.expirationDate, today)}
-                        />
-                        {item.notes && <p>{item.notes}</p>}
-                      </IonLabel>
-                      <span slot="end" className="stored-age">
-                        {formatAge(Math.max(0, daysBetween(item.storedAt, today)))}
-                      </span>
-                    </IonItem>
+                    <ItemRow
+                      key={item.id}
+                      item={item}
+                      today={today}
+                      onOpen={() => setEditing(item)}
+                      onDelete={(row) => setDeleting({ item, row })}
+                    />
                   ))}
                 </IonList>
               </Fragment>
@@ -165,6 +168,16 @@ export function ItemsPage() {
       </IonContent>
 
       <ItemModal item={editing} onClose={() => setEditing(undefined)} />
+      {deleting && (
+        <DeleteItemAlert
+          item={deleting.item}
+          onConfirm={() => void deleteItem(deleting.item)}
+          onDismiss={() => {
+            void deleting.row.close();
+            setDeleting(null);
+          }}
+        />
+      )}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </IonPage>
   );
@@ -189,17 +202,5 @@ function FilterChip({
     >
       {children}
     </IonButton>
-  );
-}
-
-// Only Expired and Expiring Soon Items show their Expiration Date on the list.
-function ExpirationHint({ date, status }: { date: string | null; status: ExpirationStatus }) {
-  if (!date || (status !== 'expired' && status !== 'expiringSoon')) {
-    return null;
-  }
-  return (
-    <p className={`expiration expiration-${status}`}>
-      {status === 'expired' ? 'Expiré le' : 'Expire le'} {formatDate(date)}
-    </p>
   );
 }
