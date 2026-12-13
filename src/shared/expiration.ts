@@ -80,7 +80,7 @@ export function openingChoices(
 
 type Sortable = { expirationDate: string | null; storedAt: string; name: string };
 
-const isUrgent = (item: Sortable, today: string) => {
+export const isUrgent = (item: { expirationDate: string | null }, today: string) => {
   const status = expirationStatus(item.expirationDate, today);
   return status === 'expired' || status === 'expiringSoon';
 };

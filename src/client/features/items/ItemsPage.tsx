@@ -18,9 +18,9 @@ import { useQuery } from '@tanstack/react-query';
 import { add, settingsOutline } from 'ionicons/icons';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
-import { compareItems } from '../../../shared/expiration';
+import { compareItems, isUrgent } from '../../../shared/expiration';
 import { kinds, locations } from '../../../shared/schemas/items';
-import type { Item, Kind } from '../../../shared/schemas/items';
+import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { SettingsModal } from '../reminders/SettingsModal';
@@ -38,6 +38,12 @@ type KindFilter = Kind | 'other' | null;
 
 const groupOf = (item: Item) => item.kind ?? 'other';
 
+// Expired and Expiring Soon Items leave their Location for a section at the top, so each Item
+// shows once.
+type Section = 'eatSoon' | ItemLocation;
+
+const sectionTitles: Record<Section, string> = { eatSoon: 'À manger bientôt', ...locationLabels };
+
 export function ItemsPage() {
   const items = useQuery(itemsQuery);
   const [editing, setEditing] = useState<Editing>(undefined);
@@ -53,9 +59,10 @@ export function ItemsPage() {
   const shown = (active ? all.filter((item) => groupOf(item) === active) : all).toSorted(
     compareItems(today),
   );
-  const sections = locations.flatMap((itemLocation) => {
-    const sectionItems = shown.filter((item) => item.location === itemLocation);
-    return sectionItems.length > 0 ? [{ itemLocation, items: sectionItems }] : [];
+  const sectionOf = (item: Item): Section => (isUrgent(item, today) ? 'eatSoon' : item.location);
+  const sections = (['eatSoon', ...locations] as const).flatMap((section) => {
+    const sectionItems = shown.filter((item) => sectionOf(item) === section);
+    return sectionItems.length > 0 ? [{ section, items: sectionItems }] : [];
   });
 
   return (
@@ -126,10 +133,10 @@ export function ItemsPage() {
             </div>
           )}
           {items.isSuccess &&
-            sections.map(({ itemLocation, items: sectionItems }) => (
-              <Fragment key={itemLocation}>
-                {sections.length > 1 && (
-                  <h2 className="location-header">{locationLabels[itemLocation]}</h2>
+            sections.map(({ section, items: sectionItems }) => (
+              <Fragment key={section}>
+                {(sections.length > 1 || section === 'eatSoon') && (
+                  <h2 className="location-header">{sectionTitles[section]}</h2>
                 )}
                 <IonList inset>
                   {sectionItems.map((item) => (
@@ -137,6 +144,7 @@ export function ItemsPage() {
                       key={item.id}
                       item={item}
                       today={today}
+                      showLocation={section === 'eatSoon'}
                       onEdit={() => setEditing(item)}
                     />
                   ))}

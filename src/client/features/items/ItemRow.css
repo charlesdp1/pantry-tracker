@@ -15,7 +15,7 @@
 }
 
 /* Higher specificity than Ionic's `ion-label p` colour. */
-ion-label p.opened,
+ion-label p.tag,
 ion-label p.expiration {
   display: inline-block;
   margin-top: 4px;
@@ -24,7 +24,7 @@ ion-label p.expiration {
   font-size: 0.8125rem;
 }
 
-ion-label p.opened {
+ion-label p.tag {
   margin-right: 4px;
   background: var(--ion-color-light);
   color: var(--ion-color-medium-shade);

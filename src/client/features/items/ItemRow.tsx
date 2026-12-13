@@ -18,6 +18,7 @@ import { useDeleteItem, useOpenItem } from './api';
 import { formatAge, formatDate } from './format';
 import { FreshnessGauge } from './FreshnessGauge';
 import { kindOf } from './kinds';
+import { locationLabels } from './locations';
 import { useDeleteItemAlert } from './useDeleteItemAlert';
 import { useOpenItemSheet } from './useOpenItemSheet';
 import './ItemRow.css';
@@ -25,10 +26,12 @@ import './ItemRow.css';
 export function ItemRow({
   item,
   today,
+  showLocation,
   onEdit,
 }: {
   item: Item;
   today: string;
+  showLocation: boolean;
   onEdit: () => void;
 }) {
   const rowRef = useRef<HTMLIonItemSlidingElement>(null);
@@ -87,7 +90,8 @@ export function ItemRow({
             {item.quantity > 1 && <span className="quantity"> ×{item.quantity}</span>}
           </h2>
           {itemFreshness && <FreshnessGauge freshness={itemFreshness} size="compact" />}
-          {item.openedAt && <p className="opened">Ouvert</p>}
+          {showLocation && <p className="tag">{locationLabels[item.location]}</p>}
+          {item.openedAt && <p className="tag">Ouvert</p>}
           <ExpirationHint
             date={item.expirationDate}
             status={expirationStatus(item.expirationDate, today)}
