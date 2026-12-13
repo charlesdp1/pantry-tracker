@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { addDays, expiringSoonDays } from '../../shared/expiration';
 import type { PushSubscriptionInput } from '../../shared/schemas/reminders';
 import type { Bindings } from '../bindings';
-import { itemRepository } from '../infrastructure/item-repository';
+import { pantry } from './pantry';
 import { pushSubscriptionRepository } from '../infrastructure/push-subscription-repository';
 
 // The cron has no viewer whose local day to use, so the household's time zone stands in.
@@ -59,10 +59,7 @@ export function reminder(items: Array<Dated>, today: string): Reminder | null {
 
 async function todaysReminder(env: Bindings, now: Date) {
   const today = householdToday(now);
-  const items = await itemRepository(env.DB).withExpirationDates([
-    today,
-    addDays(today, expiringSoonDays),
-  ]);
+  const items = await pantry(env).withExpirationDates([today, addDays(today, expiringSoonDays)]);
   return reminder(items, today);
 }
 

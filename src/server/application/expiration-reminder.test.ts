@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { itemRepository } from '../infrastructure/item-repository';
+import { pantry } from './pantry';
 import { pushSubscriptionRepository } from '../infrastructure/push-subscription-repository';
 import { browserSubscription } from '../test-push';
 import {
@@ -82,7 +82,7 @@ describe('sendExpirationReminders', () => {
   it('sends to every device, then forgets the ones the push service says are gone', async () => {
     await subscription('https://push.example/kept');
     await subscription('https://push.example/gone');
-    await itemRepository(env.DB).create({
+    await pantry(env).create({
       name: 'Lait',
       notes: '',
       kind: null,
