@@ -20,22 +20,18 @@
   background: rgba(var(--freshness-color-rgb), 0.14);
 }
 
-/* An empty grey track would read as "no data", so an Expired Item's whole track turns red. */
+/* On the list, an empty grey track would read as "no data", so an Expired Item's turns red. */
 .freshness-expired .freshness-track {
   background: var(--freshness-color);
 }
 
+/* Anchored right: red is on the right of the scale, so the time left shrinks towards it. */
 .freshness-fill {
   block-size: 100%;
+  margin-inline-start: auto;
   border-radius: inherit;
   background: var(--freshness-color);
   transition: inline-size 0.3s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .freshness-fill {
-    transition: none;
-  }
 }
 
 .freshness-compact {
@@ -48,23 +44,76 @@
 }
 
 .freshness-large {
+  /* Brighter than the theme's text colours, whose dark warning brown muddies the blend. */
+  --freshness-red: #b8443b;
+  --freshness-amber: #d9962f;
   inline-size: 100%;
-  padding-block: 12px;
+  padding-block: 12px 14px;
 }
 
+/* The knob's ring matches the scale under it, not the darker text colour. */
+.freshness-large.freshness-expiringSoon {
+  --freshness-knob-color: var(--freshness-amber);
+}
+
+.freshness-large.freshness-expired {
+  --freshness-knob-color: var(--freshness-red);
+}
+
+/* Expiring Soon starts at 7 of 30 days left, so the amber peaks 23% from the red end. */
 .freshness-large .freshness-track {
-  block-size: 8px;
+  position: relative;
+  overflow: visible;
+  block-size: 14px;
+  background: linear-gradient(
+    to left,
+    var(--freshness-red),
+    var(--freshness-amber) 23%,
+    #8fa65a 60%,
+    var(--ion-color-primary)
+  );
+  box-shadow: inset 0 1px 2px rgba(var(--ion-text-color-rgb), 0.25);
+}
+
+.freshness-knob {
+  position: absolute;
+  inset-block-start: 50%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border: 4px solid var(--freshness-knob-color, var(--freshness-color));
+  border-radius: 50%;
+  background: var(--ion-item-background);
+  box-shadow: 0 1px 4px rgba(var(--ion-text-color-rgb), 0.35);
+  transition: inset-inline-start 0.3s ease;
+}
+
+/* Due today and Expired both sit at the empty end: a filled knob tells them apart. */
+.freshness-expired .freshness-knob {
+  background: var(--freshness-knob-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .freshness-fill,
+  .freshness-knob {
+    transition: none;
+  }
 }
 
 .freshness-caption {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-block-end: 8px;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 10px;
   font-size: 0.75rem;
 }
 
+.freshness-caption ion-icon {
+  font-size: 1.125rem;
+  color: var(--freshness-color);
+}
+
 .freshness-days {
+  margin-inline-start: auto;
   font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
