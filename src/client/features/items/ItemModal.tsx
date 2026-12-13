@@ -18,10 +18,11 @@ import {
   IonTextarea,
   IonTitle,
   IonToolbar,
+  useIonActionSheet,
   useIonLoading,
   useIonToast,
 } from '@ionic/react';
-import { useForm } from '@tanstack/react-form';
+import { useForm, useStore } from '@tanstack/react-form';
 import {
   add,
   barcodeOutline,
@@ -31,7 +32,7 @@ import {
   remove as minus,
   trash,
 } from 'ionicons/icons';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Opening } from '../../../shared/expiration';
 import {
   kindSchema,
@@ -64,8 +65,24 @@ type Props = {
 
 export function ItemModal({ item, onClose }: Props) {
   const modal = useRef<HTMLIonModalElement>(null);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [presentSheet] = useIonActionSheet();
   // Dismissing through the modal plays the exit animation before `onClose` unmounts the form.
-  const dismiss = () => void modal.current?.dismiss();
+  // 'done' follows a save or a delete, so nothing is left to lose.
+  const done = () => void modal.current?.dismiss(undefined, 'done');
+  const cancel = () => void modal.current?.dismiss();
+
+  const confirmDiscard = () =>
+    new Promise<boolean>((resolve) => {
+      void presentSheet({
+        header: 'Ignorer les modifications ?',
+        buttons: [
+          { text: 'Ignorer les modifications', role: 'destructive' },
+          { text: 'Continuer la modification', role: 'cancel' },
+        ],
+        onDidDismiss: ({ detail }) => resolve(detail.role === 'destructive'),
+      });
+    });
 
   return (
     <IonModal
@@ -74,17 +91,42 @@ export function ItemModal({ item, onClose }: Props) {
       // A full-height sheet keeps swipe-to-dismiss without the card modal shrinking the page behind it.
       breakpoints={[0, 1]}
       initialBreakpoint={1}
-      onDidDismiss={onClose}
+      // Unsaved edits are confirmed on swipe-down and Annuler. Only then is it a function: Ionic
+      // stiffens the swipe whenever it is one.
+      canDismiss={hasChanges ? async (_data, role) => role === 'done' || confirmDiscard() : true}
+      onDidDismiss={() => {
+        // isOpen turning false asks again before Ionic sees the modal is gone, so it must not prompt.
+        setHasChanges(false);
+        onClose();
+      }}
     >
       {/* Keyed so each opening starts from that Item's saved values. */}
-      {item !== undefined && <ItemForm key={item?.id ?? 'new'} item={item} onDone={dismiss} />}
+      {item !== undefined && (
+        <ItemForm
+          key={item?.id ?? 'new'}
+          item={item}
+          onChangesChange={setHasChanges}
+          onDone={done}
+          onCancel={cancel}
+        />
+      )}
     </IonModal>
   );
 }
 
 type PhotoDraft = { change: PhotoChange; previewUrl: string | null };
 
-function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
+function ItemForm({
+  item,
+  onChangesChange,
+  onDone,
+  onCancel,
+}: {
+  item: Item | null;
+  onChangesChange: (hasChanges: boolean) => void;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
   const save = useSaveItem();
   const deleteMutation = useDeleteItem();
   const [presentToast] = useIonToast();
@@ -135,6 +177,12 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       }
     },
   });
+
+  const formChanged = useStore(form.store, (state) => !state.isDefaultValue);
+  // A save or delete in flight lands whether or not the sheet stays open, so nothing is left to lose.
+  const hasChanges =
+    !busy && (formChanged || photo.change !== undefined || pendingOpening !== null);
+  useEffect(() => onChangesChange(hasChanges), [onChangesChange, hasChanges]);
 
   async function pickPhoto(file: File | undefined) {
     if (!file) {
@@ -202,7 +250,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonButton onClick={onDone}>Annuler</IonButton>
+            <IonButton onClick={onCancel}>Annuler</IonButton>
           </IonButtons>
           <IonTitle>{item ? 'Modifier l’article' : 'Nouvel article'}</IonTitle>
         </IonToolbar>
