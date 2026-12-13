@@ -9,13 +9,14 @@ import {
 import { trash } from 'ionicons/icons';
 import { useRef } from 'react';
 import type { MouseEvent } from 'react';
-import { daysBetween, expirationStatus } from '../../../shared/expiration';
+import { daysBetween, expirationStatus, freshness } from '../../../shared/expiration';
 import type { ExpirationStatus } from '../../../shared/expiration';
 import type { Item } from '../../../shared/schemas/items';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
 import { useDeleteItem, useOpenItem } from './api';
 import { formatAge, formatDate } from './format';
+import { FreshnessGauge } from './FreshnessGauge';
 import { kindOf } from './kinds';
 import { useDeleteItemAlert } from './useDeleteItemAlert';
 import { useOpenItemSheet } from './useOpenItemSheet';
@@ -59,6 +60,8 @@ export function ItemRow({
     });
   }
 
+  const itemFreshness = freshness(item.expirationDate, today);
+
   function closeOnEmptyTap(event: MouseEvent<HTMLIonItemOptionsElement>) {
     if (event.target === event.currentTarget) {
       closeRow();
@@ -83,6 +86,7 @@ export function ItemRow({
             {item.name}
             {item.quantity > 1 && <span className="quantity"> ×{item.quantity}</span>}
           </h2>
+          {itemFreshness && <FreshnessGauge freshness={itemFreshness} size="compact" />}
           {item.openedAt && <p className="opened">Ouvert</p>}
           <ExpirationHint
             date={item.expirationDate}

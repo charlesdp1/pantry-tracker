@@ -33,6 +33,7 @@ import {
   trash,
 } from 'ionicons/icons';
 import { useEffect, useRef, useState } from 'react';
+import { freshness } from '../../../shared/expiration';
 import type { Opening } from '../../../shared/expiration';
 import {
   kindSchema,
@@ -47,6 +48,7 @@ import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
 import { AfterSaveError, useDeleteItem, useSaveItem } from './api';
 import { BarcodeScanner } from './BarcodeScanner';
+import { FreshnessGauge } from './FreshnessGauge';
 import { kindDisplay } from './kinds';
 import { formatDate } from './format';
 import { draftOf, inputOf, storedAtAfterMove } from './itemDraft';
@@ -418,6 +420,23 @@ function ItemForm({
               </IonItem>
             )}
           </form.Field>
+
+          {/* A pending Opening brings the Expiration Date earlier once saved, so it shows already. */}
+          <form.Subscribe selector={(state) => state.values.expirationDate}>
+            {(expirationDate) => {
+              const draftFreshness = freshness(
+                pendingOpening?.expirationDate ?? (expirationDate || null),
+                today,
+              );
+              return (
+                draftFreshness && (
+                  <IonItem>
+                    <FreshnessGauge freshness={draftFreshness} size="large" />
+                  </IonItem>
+                )
+              );
+            }}
+          </form.Subscribe>
 
           <form.Field name="openedAt">
             {(field) =>

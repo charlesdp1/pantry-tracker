@@ -1,0 +1,72 @@
+/* No success colour is themed: Fresh uses the olive primary, which already reads as "good". */
+.freshness-fresh {
+  --freshness-color: var(--ion-color-primary);
+  --freshness-color-rgb: var(--ion-color-primary-rgb);
+}
+
+.freshness-expiringSoon {
+  --freshness-color: var(--ion-color-warning);
+  --freshness-color-rgb: var(--ion-color-warning-rgb);
+}
+
+.freshness-expired {
+  --freshness-color: var(--ion-color-danger);
+  --freshness-color-rgb: var(--ion-color-danger-rgb);
+}
+
+.freshness-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--freshness-color-rgb), 0.14);
+}
+
+/* An empty grey track would read as "no data", so an Expired Item's whole track turns red. */
+.freshness-expired .freshness-track {
+  background: var(--freshness-color);
+}
+
+.freshness-fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--freshness-color);
+  transition: inline-size 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .freshness-fill {
+    transition: none;
+  }
+}
+
+.freshness-compact {
+  max-inline-size: 96px;
+  margin-block-start: 6px;
+}
+
+.freshness-compact .freshness-track {
+  block-size: 4px;
+}
+
+.freshness-large {
+  inline-size: 100%;
+  padding-block: 12px;
+}
+
+.freshness-large .freshness-track {
+  block-size: 8px;
+}
+
+.freshness-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-block-end: 8px;
+  font-size: 0.75rem;
+}
+
+.freshness-days {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--freshness-color);
+}

@@ -17,3 +17,12 @@ export function formatAge(days: number) {
   // Rounded, so 8 weeks becomes 2 months rather than 1.
   return `${Math.round(days / 30.44)} mois`;
 }
+
+export function formatDaysLeft(daysLeft: number) {
+  if (daysLeft === 0) {
+    return 'Expire aujourd’hui';
+  }
+  const days = Math.abs(daysLeft);
+  const count = `${days} jour${days > 1 ? 's' : ''}`;
+  return daysLeft > 0 ? `${count} restant${days > 1 ? 's' : ''}` : `Expiré depuis ${count}`;
+}

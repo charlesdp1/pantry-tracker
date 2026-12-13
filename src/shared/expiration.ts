@@ -2,7 +2,11 @@ export const expiringSoonDays = 7;
 
 export type ExpirationStatus = 'expired' | 'expiringSoon' | 'fresh' | 'undated';
 
+type DatedStatus = Exclude<ExpirationStatus, 'undated'>;
+
 // Dates are calendar days (YYYY-MM-DD) compared in the viewer's local day, never UTC.
+export function expirationStatus(expirationDate: string, today: string): DatedStatus;
+export function expirationStatus(expirationDate: string | null, today: string): ExpirationStatus;
 export function expirationStatus(expirationDate: string | null, today: string): ExpirationStatus {
   if (!expirationDate) {
     return 'undated';
@@ -34,6 +38,22 @@ export function addDays(day: string, days: number) {
 
 export const daysBetween = (from: string, to: string) =>
   Math.round((utcDay(to) - utcDay(from)) / dayMs);
+
+export const fullFreshnessDays = 30;
+
+export type Freshness = { daysLeft: number; fill: number; status: DatedStatus };
+
+export function freshness(expirationDate: string | null, today: string): Freshness | null {
+  if (!expirationDate) {
+    return null;
+  }
+  const daysLeft = daysBetween(today, expirationDate);
+  return {
+    daysLeft,
+    fill: Math.min(1, Math.max(0, daysLeft / fullFreshnessDays)),
+    status: expirationStatus(expirationDate, today),
+  };
+}
 
 const keepsOpenDays = [3, 5, 7, 14, 21, 28];
 

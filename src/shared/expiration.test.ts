@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { compareItems, daysBetween, expirationStatus, openingChoices } from './expiration';
+import {
+  compareItems,
+  daysBetween,
+  expirationStatus,
+  freshness,
+  openingChoices,
+} from './expiration';
 
 describe('expirationStatus', () => {
   const today = '2027-02-25';
@@ -12,6 +18,24 @@ describe('expirationStatus', () => {
     [null, 'undated'],
   ] as const)('%s is %s', (date, status) => {
     expect(expirationStatus(date, today)).toBe(status);
+  });
+});
+
+describe('freshness', () => {
+  const today = '2027-02-25';
+
+  it.each([
+    ['2027-04-01', 35, 1, 'fresh'],
+    ['2027-03-27', 30, 1, 'fresh'],
+    ['2027-03-12', 15, 0.5, 'fresh'],
+    ['2027-02-25', 0, 0, 'expiringSoon'],
+    ['2027-02-20', -5, 0, 'expired'],
+  ] as const)('%s leaves %i days, filled %f, %s', (date, daysLeft, fill, status) => {
+    expect(freshness(date, today)).toEqual({ daysLeft, fill, status });
+  });
+
+  it('has none without an Expiration Date', () => {
+    expect(freshness(null, today)).toBeNull();
   });
 });
 

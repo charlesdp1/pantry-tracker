@@ -51,6 +51,10 @@ An Item whose Expiration Date is before today.
 An Item whose Expiration Date is today or within the next 7 days.
 _Avoid_: Almost expired, near expiry
 
+**Freshness**:
+How much time an Item has left before its Expiration Date, shown as a gauge: full at 30 or more days left, empty on the Expiration Date. Items without an Expiration Date have none. Shown as "Fraîcheur" in the UI.
+_Avoid_: Shelf life, thermometer
+
 **Expiration Reminder**:
 The daily phone notification listing the Items that enter Expiring Soon that day (Expiration Date 7 days away) or reach their Expiration Date. Sent to every device that turned it on; skipped on days with nothing to list.
 _Avoid_: Alert, push, notification
