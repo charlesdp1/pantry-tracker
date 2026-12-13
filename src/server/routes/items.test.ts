@@ -225,6 +225,17 @@ describe('opening', () => {
     expect(new Uint8Array(await served.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
   });
 
+  it('never opens more units than an Item holds when two Openings race', async () => {
+    const item = await create({ ...tomatoes, name: 'Pois chiches', quantity: 2 });
+
+    const responses = await Promise.all([open(item.id), open(item.id)]);
+
+    expect(responses.map(({ status }) => status)).toEqual([200, 200]);
+    const units = (await list()).filter(({ name }) => name === 'Pois chiches');
+    expect(units.reduce((sum, { quantity }) => sum + quantity, 0)).toBe(2);
+    expect(units.every(({ openedAt }) => openedAt === opening.openedAt)).toBe(true);
+  });
+
   it('rejects an Opening without dates', async () => {
     const item = await create();
     const response = await request(`/api/items/${item.id}/open`, json('POST', {}));

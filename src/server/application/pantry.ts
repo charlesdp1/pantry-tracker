@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, gt, inArray, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Opening } from '../../shared/expiration';
 import type { Item, ItemInput } from '../../shared/schemas/items';
@@ -22,6 +22,10 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
         .returning()
     )[0];
 
+  // Called once no Item points at the Photo: a Photo left behind in R2 is harmless, while a failure
+  // here would report a change that was saved as failed.
+  const discardPhoto = (photoId: string) => PHOTOS.delete(photoId).catch(() => undefined);
+
   async function copyPhoto(photoId: string) {
     const original = await PHOTOS.get(photoId);
     if (!original) {
@@ -33,34 +37,48 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
   }
 
   // Splits one unit off `original` as a new opened Item, with its own copy of the Photo; the rest
-  // stays sealed.
-  async function openOne(original: Item, opening: Opening): Promise<Item> {
+  // stays sealed. Undefined when the Item no longer holds several units.
+  async function openOne(original: Item, opening: Opening): Promise<Item | undefined> {
     const photoId = original.photoId ? await copyPhoto(original.photoId) : null;
     const now = new Date().toISOString();
-    const opened = {
-      ...original,
-      ...opening,
-      quantity: 1,
-      photoId,
-      id: crypto.randomUUID(),
-      createdAt: now,
-      updatedAt: now,
-    };
+    // Both statements check the stored Quantity, not the one read before: when another Opening took
+    // the second-to-last unit meanwhile, neither runs, rather than splitting off a unit that is gone.
+    const holdsSeveral = and(eq(items.id, original.id), gt(items.quantity, 1));
+    let opened: Item | undefined;
     try {
-      await db.batch([
+      [[opened]] = await db.batch([
+        db
+          .insert(items)
+          .select(
+            db
+              .select({
+                ...getTableColumns(items),
+                id: sql<string>`${crypto.randomUUID()}`.as('id'),
+                openedAt: sql<string>`${opening.openedAt}`.as('opened_at'),
+                expirationDate: sql<string>`${opening.expirationDate}`.as('expiration_date'),
+                quantity: sql<number>`1`.as('quantity'),
+                photoId: sql<string | null>`${photoId}`.as('photo_id'),
+                createdAt: sql<string>`${now}`.as('created_at'),
+                updatedAt: sql<string>`${now}`.as('updated_at'),
+              })
+              .from(items)
+              .where(holdsSeveral),
+          )
+          .returning(),
         db
           .update(items)
-          // Decrements the stored Quantity, not the one read before, so two Openings both count.
           .set({ quantity: sql`${items.quantity} - 1`, updatedAt: now })
-          .where(and(eq(items.id, original.id), gt(items.quantity, 1))),
-        db.insert(items).values(opened),
+          .where(holdsSeveral),
       ]);
     } catch (error) {
       if (photoId) {
         // A failed cleanup must not hide why the split failed.
-        await PHOTOS.delete(photoId).catch(() => undefined);
+        await discardPhoto(photoId);
       }
       throw error;
+    }
+    if (!opened && photoId) {
+      await discardPhoto(photoId);
     }
     return opened;
   }
@@ -98,13 +116,15 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
       if (!existing) {
         return undefined;
       }
-      return existing.quantity === 1 ? set(id, opening) : openOne(existing, opening);
+      const split = existing.quantity > 1 ? await openOne(existing, opening) : undefined;
+      // A split that finds a single unit left opens it in place.
+      return split ?? set(id, opening);
     },
 
     remove: async (id: string) => {
       const item = (await db.delete(items).where(eq(items.id, id)).returning())[0];
       if (item?.photoId) {
-        await PHOTOS.delete(item.photoId);
+        await discardPhoto(item.photoId);
       }
       return item;
     },
@@ -119,11 +139,11 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
       await PHOTOS.put(photoId, body, { httpMetadata: { contentType } });
       const item = await set(id, { photoId });
       if (!item) {
-        await PHOTOS.delete(photoId);
+        await discardPhoto(photoId);
         return undefined;
       }
       if (existing.photoId) {
-        await PHOTOS.delete(existing.photoId);
+        await discardPhoto(existing.photoId);
       }
       return item;
     },
@@ -135,7 +155,7 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
       }
       const item = await set(id, { photoId: null });
       if (existing.photoId) {
-        await PHOTOS.delete(existing.photoId);
+        await discardPhoto(existing.photoId);
       }
       return item;
     },
