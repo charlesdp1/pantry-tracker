@@ -24,7 +24,12 @@ export default defineConfig({
   },
   // Oxlint reads env only from the root config, not from extends.
   env: cloudflare.env,
-  ignorePatterns: ['drizzle/meta/**', 'src/client/routeTree.gen.ts', '.cloudflare/**'],
+  ignorePatterns: [
+    'drizzle/meta/**',
+    'src/client/routeTree.gen.ts',
+    '.cloudflare/**',
+    '.claude/**',
+  ],
   overrides: [
     {
       // shadcn/ui primitives keep upstream's style so components can be re-added cleanly.
