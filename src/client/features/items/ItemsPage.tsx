@@ -29,6 +29,7 @@ import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
 import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
+import './ItemsPage.css';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;

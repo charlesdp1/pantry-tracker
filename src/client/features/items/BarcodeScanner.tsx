@@ -2,6 +2,7 @@ import { IonContent, IonIcon, IonModal } from '@ionic/react';
 import { close } from 'ionicons/icons';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url';
+import './BarcodeScanner.css';
 
 type Props = {
   isOpen: boolean;

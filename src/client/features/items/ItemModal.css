@@ -1,0 +1,167 @@
+/* Ionic's 250px default truncates the longer Kind labels. */
+.kind-popover {
+  --width: min(320px, calc(100vw - 32px));
+}
+
+/* A segment has no built-in label, so the label is stacked above it like the inputs' labels. */
+.location-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-block: 10px;
+}
+
+.location-label {
+  font-size: 0.75rem;
+}
+
+.location-field ion-segment-button {
+  min-height: 44px;
+}
+
+.location-field ion-note {
+  font-size: 0.75rem;
+}
+
+.quantity-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A visible 36 px circle inside the 44 px touch target. */
+.quantity-field ion-button {
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--ion-color-primary);
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.quantity-field ion-button::part(native) {
+  width: 36px;
+  height: 36px;
+  margin: 4px;
+  border-radius: 50%;
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+}
+
+.quantity-value {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+ion-button.mark-opened {
+  flex: 1;
+  margin-block: 8px;
+}
+
+.mark-opened-emoji {
+  margin-inline-end: 6px;
+  font-size: 1.25rem;
+}
+
+/* A square crop is enough to recognise the Photo; tapping it shows the whole Photo. */
+.photo-preview {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 8px;
+}
+
+.photo-preview-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ion-color-light);
+}
+
+.photo-preview-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-remove,
+.photo-viewer-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 20px;
+}
+
+/* The visible circle is smaller than the 44 px touch target. */
+.photo-remove::before,
+.photo-viewer-close::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.photo-remove ion-icon,
+.photo-viewer-close ion-icon {
+  position: relative;
+}
+
+/* A solid badge straddling the corner stays visible whatever the Photo looks like. */
+.photo-remove {
+  top: -16px;
+  right: -16px;
+  font-size: 16px;
+}
+
+.photo-remove::before {
+  inset: 8px;
+  background: var(--ion-text-color);
+  box-shadow:
+    0 0 0 2px var(--ion-background-color),
+    0 1px 4px rgba(var(--ion-text-color-rgb), 0.3);
+}
+
+.photo-viewer {
+  --background: #000;
+}
+
+.photo-viewer ion-content {
+  --background: #000;
+}
+
+.photo-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-viewer-close {
+  position: fixed;
+  top: calc(var(--ion-safe-area-top, 0px) + 8px);
+  right: 8px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.form-actions ion-button:last-child {
+  flex: 1;
+}

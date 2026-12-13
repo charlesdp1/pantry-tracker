@@ -19,6 +19,7 @@ import { formatAge, formatDate } from './format';
 import { kindOf } from './kinds';
 import { useDeleteItemAlert } from './useDeleteItemAlert';
 import { useOpenItemSheet } from './useOpenItemSheet';
+import './ItemRow.css';
 
 export function ItemRow({
   item,

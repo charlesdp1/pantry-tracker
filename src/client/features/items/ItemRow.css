@@ -1,0 +1,41 @@
+.kind-emoji {
+  margin-inline-end: 12px;
+  font-size: 1.5rem;
+}
+
+.quantity {
+  font-weight: normal;
+  color: var(--ion-color-medium);
+}
+
+.stored-age {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--ion-color-medium);
+}
+
+/* Higher specificity than Ionic's `ion-label p` colour. */
+ion-label p.opened,
+ion-label p.expiration {
+  display: inline-block;
+  margin-top: 4px;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.8125rem;
+}
+
+ion-label p.opened {
+  margin-right: 4px;
+  background: var(--ion-color-light);
+  color: var(--ion-color-medium-shade);
+}
+
+ion-label p.expiration-expired {
+  background: #f6dcd9;
+  color: var(--ion-color-danger);
+}
+
+ion-label p.expiration-expiringSoon {
+  background: #f5e3bd;
+  color: var(--ion-color-warning);
+}

@@ -24,6 +24,7 @@ import {
   useTestReminder,
   useToggleReminders,
 } from './api';
+import './SettingsModal.css';
 
 type Props = { isOpen: boolean; onClose: () => void };
 

@@ -1,5 +1,6 @@
 import { IonToast } from '@ionic/react';
 import { useSyncExternalStore } from 'react';
+import './new-version.css';
 
 // After a deploy, a tab left open keeps running the old build. The Worker names its build on
 // every API response, so the first request after a deploy offers to reload. Never forced: a

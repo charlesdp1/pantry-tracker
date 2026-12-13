@@ -55,6 +55,7 @@ import type { PhotoChange } from './api';
 import { resizePhoto } from './resizePhoto';
 import { useDeleteItemAlert } from './useDeleteItemAlert';
 import { useOpenItemSheet } from './useOpenItemSheet';
+import './ItemModal.css';
 
 type Props = {
   item: Item | null | undefined;

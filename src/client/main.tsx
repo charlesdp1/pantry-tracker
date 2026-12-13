@@ -1,3 +1,12 @@
+// Ionic's base styles first: the components' own stylesheets, imported with them, must come later
+// in the cascade to override Ionic's at equal specificity.
+import '@ionic/react/css/core.css';
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
+import '@ionic/react/css/padding.css';
+import '@ionic/react/css/text-alignment.css';
+import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IonApp, setupIonicReact } from '@ionic/react';
@@ -6,13 +15,6 @@ import { NewVersionToast, offerReload } from './app/new-version';
 import { queryClient } from './app/queryClient';
 import { ItemsPage } from './features/items/ItemsPage';
 import { pushSupported } from './features/reminders/api';
-import '@ionic/react/css/core.css';
-import '@ionic/react/css/normalize.css';
-import '@ionic/react/css/structure.css';
-import '@ionic/react/css/typography.css';
-import '@ionic/react/css/padding.css';
-import '@ionic/react/css/text-alignment.css';
-import './styles.css';
 
 setupIonicReact({ mode: 'ios' });
 

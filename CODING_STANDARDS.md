@@ -30,7 +30,9 @@ prefix.
 ### Ionic components first
 
 Build the interface from Ionic React components and style them through Ionic's CSS variables and
-utility classes; write plain CSS in `src/client/styles.css` only for what Ionic does not cover.
+utility classes; write plain CSS only for what Ionic does not cover. A component's CSS sits next
+to it under the same name (`ItemRow.css`) and is imported by it; `src/client/styles.css` holds only
+the theme and app-wide rules.
 
 ### Each value lives in one state system
 
