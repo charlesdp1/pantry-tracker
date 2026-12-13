@@ -40,7 +40,7 @@ import {
   locations,
   maxQuantity,
 } from '../../../shared/schemas/items';
-import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
+import type { Item } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
@@ -48,6 +48,7 @@ import { AfterSaveError, useDeleteItem, useSaveItem } from './api';
 import { BarcodeScanner } from './BarcodeScanner';
 import { kindDisplay } from './kinds';
 import { formatDate } from './format';
+import { draftOf, inputOf, storedAtAfterMove } from './itemDraft';
 import { locationLabels } from './locations';
 import { lookupProduct } from './openFoodFacts';
 import type { PhotoChange } from './api';
@@ -103,35 +104,13 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
   });
   const busy = save.isPending || deleteMutation.isPending;
-  // '' stands for no Kind, or for no Location picked yet on a new Item: a form value cannot hold null.
-  const kind: Kind | '' = item?.kind ?? '';
-  const itemLocation: ItemLocation | '' = item?.location ?? '';
-
   const form = useForm({
-    defaultValues: {
-      name: item?.name ?? '',
-      notes: item?.notes ?? '',
-      kind,
-      location: itemLocation,
-      storedAt: item?.storedAt ?? today,
-      expirationDate: item?.expirationDate ?? '',
-      openedAt: item?.openedAt ?? '',
-      quantity: item?.quantity ?? 1,
-    },
+    defaultValues: draftOf(item, today),
     onSubmit: async ({ value }) => {
       try {
         await save.mutateAsync({
           id: item?.id,
-          input: {
-            ...value,
-            kind: value.kind || null,
-            // The field's validator already refused ''.
-            location: locationSchema.parse(value.location),
-            // A cleared date input means today rather than an error.
-            storedAt: value.storedAt || today,
-            expirationDate: value.expirationDate || null,
-            openedAt: value.openedAt || null,
-          },
+          input: inputOf(value, today),
           photo: photo.change,
           opening: pendingOpening ?? undefined,
         });
@@ -298,10 +277,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                         return;
                       }
                       field.handleChange(picked.data);
-                      // A new Location starts a new Stored Date, still editable before saving; going
-                      // back to the saved Location restores the saved one.
-                      const back = item && picked.data === item.location;
-                      form.setFieldValue('storedAt', back ? item.storedAt : today);
+                      form.setFieldValue('storedAt', storedAtAfterMove(item, picked.data, today));
                     }}
                   >
                     {locations.map((option) => (
