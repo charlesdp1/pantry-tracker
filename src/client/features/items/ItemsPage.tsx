@@ -20,13 +20,13 @@ import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { compareItems } from '../../../shared/expiration';
 import type { Opening } from '../../../shared/expiration';
-import { itemInputSchema, kinds, locations } from '../../../shared/schemas/items';
+import { kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { SettingsModal } from '../reminders/SettingsModal';
-import { itemsQuery, useDeleteItem, useSaveItem } from './api';
+import { itemsQuery, useDeleteItem, useOpenItem } from './api';
 import { DeleteItemAlert } from './DeleteItemAlert';
 import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
@@ -50,7 +50,7 @@ export function ItemsPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [opening, setOpening] = useState<Swiped>(null);
   const [deleting, setDeleting] = useState<Swiped>(null);
-  const save = useSaveItem();
+  const open = useOpenItem();
   const remove = useDeleteItem();
   const showError = useErrorToast();
   const today = useToday();
@@ -70,9 +70,7 @@ export function ItemsPage() {
 
   async function openItem(item: Item, opening: Opening) {
     try {
-      // Parsing keeps only the fields an Item is saved with.
-      const input = itemInputSchema.parse({ ...item, ...opening });
-      await save.mutateAsync({ id: item.id, input, photo: undefined });
+      await open.mutateAsync({ id: item.id, opening });
     } catch (error) {
       showError(errorMessage(error));
     }

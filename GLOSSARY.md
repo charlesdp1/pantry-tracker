@@ -9,8 +9,12 @@ The single shared collection of everything the household has on hand. One per ho
 _Avoid_: Inventory, stock
 
 **Item**:
-One thing in the Pantry: a name, optional notes, an optional Kind, a Location, a Stored Date, an optional Expiration Date, an optional Opened Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
+One thing in the Pantry: a name, optional notes, an optional Kind, a Location, a Quantity, a Stored Date, an optional Expiration Date, an optional Opened Date and an optional Photo. The same product bought with different dates is recorded as separate Items.
 _Avoid_: Product, entry, food
+
+**Quantity**:
+How many identical units an Item holds, as a whole number of at least 1. All units of an Item share its dates. Partial amounts ("half a bag") are not tracked. Shown as "Quantité" in the UI.
+_Avoid_: Count, amount, stock
 
 **Kind**:
 The food group an Item belongs to (meat, cereals…), at most one per Item, picked from a fixed list. An Item with no Kind counts as "other". Shown as "Catégorie" in the UI.
@@ -29,7 +33,7 @@ The date after which an Item should not be used. Optional: some Items (salt, spi
 _Avoid_: Best-before, expiry, due date
 
 **Opening**:
-Marking an Item as opened. The household picks how many days it keeps once open; its Expiration Date becomes that many days from the Opened Date, unless the existing one comes sooner.
+Marking an Item as opened. The household picks how many days it keeps once open; its Expiration Date becomes that many days from the Opened Date, unless the existing one comes sooner. Opening an Item with a Quantity above 1 opens a single unit: that unit becomes a new Item with a Quantity of 1, and the rest stays sealed.
 _Avoid_: Unsealing, starting
 
 **Opened Date**:

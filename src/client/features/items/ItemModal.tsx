@@ -22,17 +22,33 @@ import {
   useIonToast,
 } from '@ionic/react';
 import { useForm } from '@tanstack/react-form';
-import { barcodeOutline, camera, checkmark, close, trash } from 'ionicons/icons';
+import {
+  add,
+  barcodeOutline,
+  camera,
+  checkmark,
+  close,
+  remove as minus,
+  trash,
+} from 'ionicons/icons';
 import { useRef, useState } from 'react';
-import { kindSchema, kinds, locationSchema, locations } from '../../../shared/schemas/items';
+import type { Opening } from '../../../shared/expiration';
+import {
+  kindSchema,
+  kinds,
+  locationSchema,
+  locations,
+  maxQuantity,
+} from '../../../shared/schemas/items';
 import type { Item, ItemLocation, Kind } from '../../../shared/schemas/items';
 import { useToday } from '../../hooks/useToday';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
-import { PhotoSaveError, useDeleteItem, useSaveItem } from './api';
+import { AfterSaveError, useDeleteItem, useSaveItem } from './api';
 import { BarcodeScanner } from './BarcodeScanner';
 import { DeleteItemAlert } from './DeleteItemAlert';
 import { kindDisplay } from './kinds';
+import { formatDate } from './format';
 import { locationLabels } from './locations';
 import { lookupProduct } from './openFoodFacts';
 import { OpenItemSheet } from './OpenItemSheet';
@@ -79,6 +95,9 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [choosingDuration, setChoosingDuration] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState(false);
+  // Applied after saving, when the saved Quantity decides between opening in place and splitting one
+  // unit off.
+  const [pendingOpening, setPendingOpening] = useState<Opening | null>(null);
   const [photo, setPhoto] = useState<PhotoDraft>({
     change: undefined,
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
@@ -97,6 +116,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       storedAt: item?.storedAt ?? today,
       expirationDate: item?.expirationDate ?? '',
       openedAt: item?.openedAt ?? '',
+      quantity: item?.quantity ?? 1,
     },
     onSubmit: async ({ value }) => {
       try {
@@ -113,12 +133,17 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             openedAt: value.openedAt || null,
           },
           photo: photo.change,
+          opening: pendingOpening ?? undefined,
         });
         onDone();
       } catch (error) {
-        if (error instanceof PhotoSaveError) {
+        if (error instanceof AfterSaveError) {
+          const failed =
+            error.step === 'photo'
+              ? 'la photo n’a pas pu être envoyée'
+              : 'l’ouverture n’a pas pu être enregistrée';
           void presentToast({
-            message: `Article enregistré, mais la photo n’a pas pu être envoyée. ${errorMessage(error.cause)}`,
+            message: `Article enregistré, mais ${failed}. ${errorMessage(error.cause)}`,
             color: 'warning',
             duration: 6000,
             position: 'top',
@@ -295,6 +320,40 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
             )}
           </form.Field>
 
+          <form.Field name="quantity">
+            {(field) => (
+              <IonItem>
+                <IonLabel id="quantity-label">Quantité</IonLabel>
+                <div
+                  slot="end"
+                  className="quantity-field"
+                  role="group"
+                  aria-labelledby="quantity-label"
+                >
+                  <IonButton
+                    fill="clear"
+                    aria-label="Retirer une unité"
+                    disabled={field.state.value <= 1}
+                    onClick={() => field.handleChange(field.state.value - 1)}
+                  >
+                    <IonIcon slot="icon-only" icon={minus} />
+                  </IonButton>
+                  <span className="quantity-value" aria-live="polite">
+                    {field.state.value}
+                  </span>
+                  <IonButton
+                    fill="clear"
+                    aria-label="Ajouter une unité"
+                    disabled={field.state.value >= maxQuantity}
+                    onClick={() => field.handleChange(field.state.value + 1)}
+                  >
+                    <IonIcon slot="icon-only" icon={add} />
+                  </IonButton>
+                </div>
+              </IonItem>
+            )}
+          </form.Field>
+
           <form.Field name="storedAt">
             {(field) => (
               <IonItem>
@@ -353,6 +412,24 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                     color="medium"
                     aria-label="Retirer la date d’ouverture"
                     onClick={() => field.handleChange('')}
+                  >
+                    <IonIcon slot="icon-only" icon={close} />
+                  </IonButton>
+                </IonItem>
+              ) : pendingOpening ? (
+                <IonItem>
+                  <IonLabel>
+                    <form.Subscribe selector={(state) => state.values.quantity}>
+                      {(quantity) => (quantity > 1 ? 'Une unité sera ouverte' : 'Sera ouvert')}
+                    </form.Subscribe>
+                    <p>Jusqu’au {formatDate(pendingOpening.expirationDate)}</p>
+                  </IonLabel>
+                  <IonButton
+                    slot="end"
+                    fill="clear"
+                    color="medium"
+                    aria-label="Ne pas ouvrir"
+                    onClick={() => setPendingOpening(null)}
                   >
                     <IonIcon slot="icon-only" icon={close} />
                   </IonButton>
@@ -478,10 +555,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         <OpenItemSheet
           expirationDate={form.getFieldValue('expirationDate') || null}
           today={today}
-          onPick={(opening) => {
-            form.setFieldValue('openedAt', opening.openedAt);
-            form.setFieldValue('expirationDate', opening.expirationDate);
-          }}
+          onPick={setPendingOpening}
           onDismiss={() => setChoosingDuration(false)}
         />
       )}

@@ -30,6 +30,9 @@ const tomatoes: ItemInput = {
   expirationDate: '2027-03-01',
 };
 
+const list = async () =>
+  itemListResponseSchema.parse(await (await request('/api/items')).json()).items;
+
 async function create(input = tomatoes) {
   const response = await request('/api/items', json('POST', input));
   expect(response.status).toBe(201);
@@ -77,6 +80,21 @@ describe('items', () => {
       { ...tomatoes, storedAt: '2026-13-01' },
     ]) {
       expect((await request('/api/items', json('POST', input))).status).toBe(400);
+    }
+  });
+
+  it('defaults Quantity to 1, keeps it when omitted and rejects non-whole or out-of-range ones', async () => {
+    const item = await create();
+    expect(item.quantity).toBe(1);
+
+    await request(`/api/items/${item.id}`, json('PUT', { ...tomatoes, quantity: 3 }));
+    const updated = await request(`/api/items/${item.id}`, json('PUT', tomatoes));
+    expect(itemResponseSchema.parse(await updated.json()).item.quantity).toBe(3);
+
+    for (const quantity of [0, 1.5, 100]) {
+      expect((await request('/api/items', json('POST', { ...tomatoes, quantity }))).status).toBe(
+        400,
+      );
     }
   });
 
@@ -163,5 +181,53 @@ describe('access', () => {
 
   it('fails closed when the Access settings are missing', async () => {
     expect((await request('/api/items', undefined, production)).status).toBe(500);
+  });
+});
+
+describe('opening', () => {
+  const opening = { openedAt: '2026-07-01', expirationDate: '2026-07-08' };
+  const open = (id: string) => request(`/api/items/${id}/open`, json('POST', opening));
+
+  it('opens an Item holding one unit in place', async () => {
+    const item = await create();
+    const before = (await list()).length;
+
+    const response = await open(item.id);
+
+    expect(itemResponseSchema.parse(await response.json()).item).toMatchObject({
+      id: item.id,
+      quantity: 1,
+      ...opening,
+    });
+    expect(await list()).toHaveLength(before);
+  });
+
+  it('splits one opened unit, with its own Photo, off an Item holding several', async () => {
+    const item = await create({ ...tomatoes, quantity: 3 });
+    await request(`/api/items/${item.id}/photo`, photo(new Uint8Array([1, 2, 3])));
+
+    const opened = itemResponseSchema.parse(await (await open(item.id)).json()).item;
+
+    expect(opened).toMatchObject({
+      name: tomatoes.name,
+      kind: 'canned',
+      location: 'cupboard',
+      storedAt: '2026-06-01',
+      quantity: 1,
+      ...opening,
+    });
+    const sealed = (await list()).find(({ id }) => id === item.id);
+    expect(sealed).toMatchObject({ quantity: 2, openedAt: null, expirationDate: '2027-03-01' });
+    expect(opened.photoId).not.toBe(sealed?.photoId);
+
+    await request(`/api/items/${item.id}`, { method: 'DELETE' });
+    const served = await request(`/api/photos/${opened.photoId}`);
+    expect(new Uint8Array(await served.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  it('rejects an Opening without dates', async () => {
+    const item = await create();
+    const response = await request(`/api/items/${item.id}/open`, json('POST', {}));
+    expect(response.status).toBe(400);
   });
 });

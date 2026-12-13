@@ -1,4 +1,4 @@
-import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { kinds, locations } from '../../shared/schemas/items';
 
 export const items = sqliteTable('items', {
@@ -10,6 +10,7 @@ export const items = sqliteTable('items', {
   storedAt: text('stored_at').notNull(),
   expirationDate: text('expiration_date'),
   openedAt: text('opened_at'),
+  quantity: integer('quantity').notNull().default(1),
   photoId: text('photo_id'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

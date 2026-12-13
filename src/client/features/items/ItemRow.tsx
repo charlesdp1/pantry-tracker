@@ -62,7 +62,10 @@ export function ItemRow({
           {kindOf(item.kind).emoji}
         </span>
         <IonLabel>
-          <h2>{item.name}</h2>
+          <h2>
+            {item.name}
+            {item.quantity > 1 && <span className="quantity"> ×{item.quantity}</span>}
+          </h2>
           {item.openedAt && <p className="opened">Ouvert</p>}
           <ExpirationHint
             date={item.expirationDate}

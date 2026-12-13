@@ -50,6 +50,13 @@
       "when": 1797111172378,
       "tag": "0006_item_opened_at",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797182882621,
+      "tag": "0007_item_quantity",
+      "breakpoints": true
     }
   ]
 }

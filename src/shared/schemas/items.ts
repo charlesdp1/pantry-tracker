@@ -1,8 +1,11 @@
 import { z } from 'zod';
+import type { Opening } from '../expiration';
 
 export const maxPhotoBytes = 2 * 1024 * 1024;
 // Browsers that cannot encode WebP (Safari) send JPEG.
 export const photoContentTypes = ['image/webp', 'image/jpeg'];
+
+export const maxQuantity = 99;
 
 export const kinds = [
   'meat',
@@ -37,18 +40,27 @@ export const itemInputSchema = z.object({
   // Optional so an older app version, which omits it, cannot reopen or reseal an Item: omitted, it
   // is sealed on create and unchanged on update.
   openedAt: z.iso.date().nullable().optional(),
+  // Optional so an older app version cannot reset it: omitted, it is 1 on create and unchanged on
+  // update.
+  quantity: z.int().min(1).max(maxQuantity).optional(),
 });
 export type ItemInput = z.infer<typeof itemInputSchema>;
 
 const itemSchema = itemInputSchema.extend({
   storedAt: z.iso.date(),
   openedAt: z.iso.date().nullable(),
+  quantity: z.int().min(1),
   id: z.uuid(),
   photoId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 export type Item = z.infer<typeof itemSchema>;
+
+export const openingSchema = z.object({
+  openedAt: z.iso.date(),
+  expirationDate: z.iso.date(),
+}) satisfies z.ZodType<Opening>;
 
 export const itemResponseSchema = z.object({ item: itemSchema });
 export const itemListResponseSchema = z.object({ items: z.array(itemSchema) });

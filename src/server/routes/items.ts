@@ -1,5 +1,10 @@
 import { Hono } from 'hono';
-import { itemInputSchema, maxPhotoBytes, photoContentTypes } from '../../shared/schemas/items';
+import {
+  itemInputSchema,
+  maxPhotoBytes,
+  openingSchema,
+  photoContentTypes,
+} from '../../shared/schemas/items';
 import type { AppEnv } from '../bindings';
 import { fail, mediaType, readJson, uuidParam } from '../http';
 import { itemRepository } from '../infrastructure/item-repository';
@@ -25,6 +30,45 @@ itemRoutes.put('/items/:id', async (c) => {
   const item = await itemRepository(c.env.DB).update(id.data, input.data);
   return item ? c.json({ item }) : fail(c, 'notFound', 404);
 });
+
+// Opening an Item holding several units opens only one of them (see Opening in GLOSSARY.md).
+itemRoutes.post('/items/:id/open', async (c) => {
+  const id = uuidParam(c, 'id');
+  const opening = await readJson(c, openingSchema);
+  if (!id.success || !opening.success) {
+    return fail(c, 'invalidRequest', 400);
+  }
+  const repository = itemRepository(c.env.DB);
+  const existing = await repository.find(id.data);
+  if (!existing) {
+    return fail(c, 'notFound', 404);
+  }
+  if (existing.quantity === 1) {
+    const item = await repository.update(id.data, opening.data);
+    return item ? c.json({ item }) : fail(c, 'notFound', 404);
+  }
+  const photoId = existing.photoId ? await copyPhoto(c.env.PHOTOS, existing.photoId) : null;
+  try {
+    return c.json({ item: await repository.openOne(existing, opening.data, photoId) });
+  } catch (error) {
+    if (photoId) {
+      // A failed cleanup must not hide why the split failed.
+      await c.env.PHOTOS.delete(photoId).catch(() => undefined);
+    }
+    throw error;
+  }
+});
+
+// Each Item owns its Photo, which goes away with it, so a split-off Item gets its own copy.
+async function copyPhoto(photos: R2Bucket, photoId: string) {
+  const original = await photos.get(photoId);
+  if (!original) {
+    return null;
+  }
+  const copyId = crypto.randomUUID();
+  await photos.put(copyId, original.body, { httpMetadata: original.httpMetadata });
+  return copyId;
+}
 
 itemRoutes.delete('/items/:id', async (c) => {
   const id = uuidParam(c, 'id');
