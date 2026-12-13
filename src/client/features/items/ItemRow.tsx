@@ -12,47 +12,63 @@ import type { MouseEvent } from 'react';
 import { daysBetween, expirationStatus } from '../../../shared/expiration';
 import type { ExpirationStatus } from '../../../shared/expiration';
 import type { Item } from '../../../shared/schemas/items';
+import { useErrorToast } from '../../hooks/useErrorToast';
+import { errorMessage } from '../../lib/http';
+import { useDeleteItem, useOpenItem } from './api';
 import { formatAge, formatDate } from './format';
 import { kindOf } from './kinds';
+import { useDeleteItemAlert } from './useDeleteItemAlert';
+import { useOpenItemSheet } from './useOpenItemSheet';
 
 export function ItemRow({
   item,
   today,
   onEdit,
-  onOpenItem,
-  onDelete,
 }: {
   item: Item;
   today: string;
   onEdit: () => void;
-  onOpenItem: (row: HTMLIonItemSlidingElement) => void;
-  onDelete: (row: HTMLIonItemSlidingElement) => void;
 }) {
   const rowRef = useRef<HTMLIonItemSlidingElement>(null);
+  const openMutation = useOpenItem();
+  const deleteMutation = useDeleteItem();
+  const showError = useErrorToast();
+  const chooseOpening = useOpenItemSheet();
+  const confirmDelete = useDeleteItemAlert();
 
-  function requestOpen() {
-    if (rowRef.current) {
-      onOpenItem(rowRef.current);
-    }
+  const reportFailure = (task: Promise<unknown>) =>
+    void task.catch((error: unknown) => showError(errorMessage(error)));
+
+  // The row stays open behind the sheet or alert, so cancelling can slide it back.
+  function closeRow() {
+    void rowRef.current?.close();
   }
 
-  function requestDelete() {
-    if (rowRef.current) {
-      onDelete(rowRef.current);
-    }
+  function startOpening() {
+    chooseOpening(item.expirationDate, today, {
+      onPick: (opening) => reportFailure(openMutation.mutateAsync({ id: item.id, opening })),
+      onDismiss: closeRow,
+    });
+  }
+
+  function startDelete() {
+    confirmDelete(item, {
+      onConfirm: () => reportFailure(deleteMutation.mutateAsync(item.id)),
+      onDismiss: closeRow,
+    });
   }
 
   function closeOnEmptyTap(event: MouseEvent<HTMLIonItemOptionsElement>) {
     if (event.target === event.currentTarget) {
-      void rowRef.current?.close();
+      closeRow();
     }
   }
 
   return (
     <IonItemSliding ref={rowRef}>
       {!item.openedAt && (
-        <IonItemOptions side="start" onIonSwipe={requestOpen} onClick={closeOnEmptyTap}>
-          <IonItemOption color="primary" expandable onClick={requestOpen}>
+        <IonItemOptions side="start" onIonSwipe={startOpening} onClick={closeOnEmptyTap}>
+          <IonItemOption color="primary" expandable onClick={startOpening}>
             Ouvrir
           </IonItemOption>
         </IonItemOptions>
@@ -79,8 +95,8 @@ export function ItemRow({
       </IonItem>
       {/* ionSwipe fires on a full swipe over the expandable option. While the row is open, Ionic
           lets taps on the Item fall through to the options' empty area: closing there matches iOS. */}
-      <IonItemOptions side="end" onIonSwipe={requestDelete} onClick={closeOnEmptyTap}>
-        <IonItemOption color="danger" expandable onClick={requestDelete}>
+      <IonItemOptions side="end" onIonSwipe={startDelete} onClick={closeOnEmptyTap}>
+        <IonItemOption color="danger" expandable onClick={startDelete}>
           {/* Ionic keeps an aria-label set on the option on its host, away from the inner button. */}
           <IonIcon slot="icon-only" icon={trash} aria-label="Supprimer" />
         </IonItemOption>

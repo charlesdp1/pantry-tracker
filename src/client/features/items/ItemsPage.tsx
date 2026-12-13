@@ -19,27 +19,21 @@ import { add, settingsOutline } from 'ionicons/icons';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { compareItems } from '../../../shared/expiration';
-import type { Opening } from '../../../shared/expiration';
 import { kinds, locations } from '../../../shared/schemas/items';
 import type { Item, Kind } from '../../../shared/schemas/items';
-import { useErrorToast } from '../../hooks/useErrorToast';
 import { useToday } from '../../hooks/useToday';
 import { errorMessage } from '../../lib/http';
 import { SettingsModal } from '../reminders/SettingsModal';
-import { itemsQuery, useDeleteItem, useOpenItem } from './api';
-import { DeleteItemAlert } from './DeleteItemAlert';
+import { itemsQuery } from './api';
 import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
 import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
-import { OpenItemSheet } from './OpenItemSheet';
 
 // `null` is a new Item; `undefined` means the modal is closed.
 type Editing = Item | null | undefined;
 // `null` shows every Item; 'other' shows Items without a Kind.
 type KindFilter = Kind | 'other' | null;
-// The row stays open behind the alert or sheet, so cancelling can slide it back.
-type Swiped = { item: Item; row: HTMLIonItemSlidingElement } | null;
 
 const groupOf = (item: Item) => item.kind ?? 'other';
 
@@ -48,11 +42,6 @@ export function ItemsPage() {
   const [editing, setEditing] = useState<Editing>(undefined);
   const [filter, setFilter] = useState<KindFilter>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [opening, setOpening] = useState<Swiped>(null);
-  const [deleting, setDeleting] = useState<Swiped>(null);
-  const open = useOpenItem();
-  const remove = useDeleteItem();
-  const showError = useErrorToast();
   const today = useToday();
   const all = items.data ?? [];
   const groups = [...kinds, 'other' as const].filter((group) =>
@@ -67,22 +56,6 @@ export function ItemsPage() {
     const sectionItems = shown.filter((item) => item.location === itemLocation);
     return sectionItems.length > 0 ? [{ itemLocation, items: sectionItems }] : [];
   });
-
-  async function openItem(item: Item, opening: Opening) {
-    try {
-      await open.mutateAsync({ id: item.id, opening });
-    } catch (error) {
-      showError(errorMessage(error));
-    }
-  }
-
-  async function deleteItem(item: Item) {
-    try {
-      await remove.mutateAsync(item.id);
-    } catch (error) {
-      showError(errorMessage(error));
-    }
-  }
 
   return (
     <IonPage>
@@ -164,8 +137,6 @@ export function ItemsPage() {
                       item={item}
                       today={today}
                       onEdit={() => setEditing(item)}
-                      onOpenItem={(row) => setOpening({ item, row })}
-                      onDelete={(row) => setDeleting({ item, row })}
                     />
                   ))}
                 </IonList>
@@ -181,27 +152,6 @@ export function ItemsPage() {
       </IonContent>
 
       <ItemModal item={editing} onClose={() => setEditing(undefined)} />
-      {opening && (
-        <OpenItemSheet
-          expirationDate={opening.item.expirationDate}
-          today={today}
-          onPick={(picked) => void openItem(opening.item, picked)}
-          onDismiss={() => {
-            void opening.row.close();
-            setOpening(null);
-          }}
-        />
-      )}
-      {deleting && (
-        <DeleteItemAlert
-          item={deleting.item}
-          onConfirm={() => void deleteItem(deleting.item)}
-          onDismiss={() => {
-            void deleting.row.close();
-            setDeleting(null);
-          }}
-        />
-      )}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </IonPage>
   );

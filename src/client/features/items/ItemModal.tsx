@@ -46,14 +46,14 @@ import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
 import { AfterSaveError, useDeleteItem, useSaveItem } from './api';
 import { BarcodeScanner } from './BarcodeScanner';
-import { DeleteItemAlert } from './DeleteItemAlert';
 import { kindDisplay } from './kinds';
 import { formatDate } from './format';
 import { locationLabels } from './locations';
 import { lookupProduct } from './openFoodFacts';
-import { OpenItemSheet } from './OpenItemSheet';
 import type { PhotoChange } from './api';
 import { resizePhoto } from './resizePhoto';
+import { useDeleteItemAlert } from './useDeleteItemAlert';
+import { useOpenItemSheet } from './useOpenItemSheet';
 
 type Props = {
   item: Item | null | undefined;
@@ -84,16 +84,16 @@ type PhotoDraft = { change: PhotoChange; previewUrl: string | null };
 
 function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
   const save = useSaveItem();
-  const remove = useDeleteItem();
+  const deleteMutation = useDeleteItem();
   const [presentToast] = useIonToast();
   const showError = useErrorToast();
   const [presentLoading, dismissLoading] = useIonLoading();
   const today = useToday();
+  const chooseOpening = useOpenItemSheet();
+  const confirmDelete = useDeleteItemAlert();
   const fileInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLIonInputElement>(null);
   const [scanning, setScanning] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [choosingDuration, setChoosingDuration] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState(false);
   // Applied after saving, when the saved Quantity decides between opening in place and splitting one
   // unit off.
@@ -102,7 +102,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
     change: undefined,
     previewUrl: item?.photoId ? `/api/photos/${item.photoId}` : null,
   });
-  const busy = save.isPending || remove.isPending;
+  const busy = save.isPending || deleteMutation.isPending;
   // '' stands for no Kind, or for no Location picked yet on a new Item: a form value cannot hold null.
   const kind: Kind | '' = item?.kind ?? '';
   const itemLocation: ItemLocation | '' = item?.location ?? '';
@@ -210,7 +210,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
       return;
     }
     try {
-      await remove.mutateAsync(item.id);
+      await deleteMutation.mutateAsync(item.id);
       onDone();
     } catch (error) {
       showError(errorMessage(error));
@@ -440,7 +440,11 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
                     className="mark-opened"
                     size="default"
                     fill="outline"
-                    onClick={() => setChoosingDuration(true)}
+                    onClick={() =>
+                      chooseOpening(form.getFieldValue('expirationDate') || null, today, {
+                        onPick: setPendingOpening,
+                      })
+                    }
                   >
                     <span slot="start" className="mark-opened-emoji" aria-hidden="true">
                       🫙
@@ -510,7 +514,7 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
               fill="clear"
               color="danger"
               disabled={busy}
-              onClick={() => setConfirmingDelete(true)}
+              onClick={() => confirmDelete(item, { onConfirm: () => void deleteItem() })}
             >
               <IonIcon slot="start" icon={trash} />
               Supprimer l’article
@@ -550,23 +554,6 @@ function ItemForm({ item, onDone }: { item: Item | null; onDone: () => void }) {
         url={viewingPhoto ? photo.previewUrl : null}
         onClose={() => setViewingPhoto(false)}
       />
-
-      {choosingDuration && (
-        <OpenItemSheet
-          expirationDate={form.getFieldValue('expirationDate') || null}
-          today={today}
-          onPick={setPendingOpening}
-          onDismiss={() => setChoosingDuration(false)}
-        />
-      )}
-
-      {confirmingDelete && item && (
-        <DeleteItemAlert
-          item={item}
-          onConfirm={() => void deleteItem()}
-          onDismiss={() => setConfirmingDelete(false)}
-        />
-      )}
     </>
   );
 }
