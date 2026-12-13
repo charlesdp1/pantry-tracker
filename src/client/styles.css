@@ -27,6 +27,20 @@
   --ion-color-medium-contrast-rgb: 255, 255, 255;
   --ion-color-medium-shade: #585146;
   --ion-color-medium-tint: #746c62;
+
+  --ion-color-light: #ece6d8;
+  --ion-color-light-rgb: 236, 230, 216;
+  --ion-color-light-contrast: #2f2a24;
+  --ion-color-light-contrast-rgb: 47, 42, 36;
+  --ion-color-light-shade: #d0cabe;
+  --ion-color-light-tint: #eee8dc;
+
+  --ion-color-warning: #7f5310;
+  --ion-color-warning-rgb: 127, 83, 16;
+  --ion-color-warning-contrast: #fbf8f1;
+  --ion-color-warning-contrast-rgb: 251, 248, 241;
+  --ion-color-warning-shade: #70490e;
+  --ion-color-warning-tint: #8c6428;
 }
 
 .page-body {
@@ -55,7 +69,6 @@
   height: 44px;
   margin-inline-end: 8px;
   font-size: 0.9375rem;
-  text-transform: none;
 }
 
 .kind-emoji {
@@ -167,12 +180,12 @@ ion-label p.opened {
 
 ion-label p.expiration-expired {
   background: #f6dcd9;
-  color: #a6312b;
+  color: var(--ion-color-danger);
 }
 
 ion-label p.expiration-expiringSoon {
   background: #f5e3bd;
-  color: #7f5310;
+  color: var(--ion-color-warning);
 }
 
 ion-button.mark-opened {
@@ -201,7 +214,7 @@ ion-button.mark-opened {
   border: 0;
   border-radius: 8px;
   overflow: hidden;
-  background: #ece6d8;
+  background: var(--ion-color-light);
 }
 
 .photo-preview-open img {
@@ -254,7 +267,7 @@ ion-button.mark-opened {
   background: var(--ion-text-color);
   box-shadow:
     0 0 0 2px var(--ion-background-color),
-    0 1px 4px rgba(47, 42, 36, 0.3);
+    0 1px 4px rgba(var(--ion-text-color-rgb), 0.3);
 }
 
 .photo-viewer {
@@ -274,7 +287,7 @@ ion-button.mark-opened {
 
 .photo-viewer-close {
   position: fixed;
-  top: calc(env(safe-area-inset-top) + 8px);
+  top: calc(var(--ion-safe-area-top, 0px) + 8px);
   right: 8px;
 }
 
@@ -293,7 +306,7 @@ ion-button.mark-opened {
   --background: var(--ion-text-color);
   --color: var(--ion-color-primary-contrast);
   --button-color: #b9d49c;
-  --box-shadow: 0 6px 20px rgba(47, 42, 36, 0.25);
+  --box-shadow: 0 6px 20px rgba(var(--ion-text-color-rgb), 0.25);
 }
 
 .settings-note {
@@ -305,7 +318,6 @@ ion-button.mark-opened {
 .settings-link {
   min-height: 44px;
   margin: 8px 20px 0;
-  text-transform: none;
 }
 
 .form-actions {
@@ -349,14 +361,14 @@ ion-button.mark-opened {
   left: 0;
   margin: 0;
   color: #fff;
-  font-size: 17px;
+  font-size: 1.0625rem;
   text-align: center;
 }
 
 /* Bottom centre keeps it under the thumb, unlike the Photo viewer's corner button. */
 .barcode-scanner-close {
   position: absolute;
-  bottom: calc(env(safe-area-inset-bottom) + 32px);
+  bottom: calc(var(--ion-safe-area-bottom, 0px) + 32px);
   left: 50%;
   display: grid;
   place-items: center;
