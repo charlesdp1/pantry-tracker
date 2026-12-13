@@ -41,12 +41,128 @@
   --ion-color-warning-contrast-rgb: 251, 248, 241;
   --ion-color-warning-shade: #70490e;
   --ion-color-warning-tint: #8c6428;
+
+  --app-danger-surface: #f6dcd9;
+  --app-warning-surface: #f5e3bd;
+  --app-toast-action-color: #b9d49c;
+}
+
+/* Ionic's dark palette (dark.class.css) is the base; these warm it to match the light theme.
+   .ion-palette-dark.ios outranks Ionic's own .ios rules; plain .ion-palette-dark covers the first
+   paint, before Ionic adds the mode class. */
+.ion-palette-dark,
+.ion-palette-dark.ios {
+  color-scheme: dark;
+
+  /* Repeated in index.html's inline script, which colours the status bar before this loads. */
+  --ion-background-color: #1b1915;
+  --ion-background-color-rgb: 27, 25, 21;
+  --ion-text-color: #ece6da;
+  --ion-text-color-rgb: 236, 230, 218;
+  --ion-toolbar-background: #1b1915;
+  --ion-item-background: #26231e;
+  --ion-border-color: #3d3830;
+
+  --ion-color-primary: #a9c48a;
+  --ion-color-primary-rgb: 169, 196, 138;
+  --ion-color-primary-contrast: #1b1915;
+  --ion-color-primary-contrast-rgb: 27, 25, 21;
+  --ion-color-primary-shade: #95ac79;
+  --ion-color-primary-tint: #b2ca96;
+
+  --ion-color-danger: #ef8a7f;
+  --ion-color-danger-rgb: 239, 138, 127;
+  --ion-color-danger-contrast: #1b1915;
+  --ion-color-danger-contrast-rgb: 27, 25, 21;
+  --ion-color-danger-shade: #d27970;
+  --ion-color-danger-tint: #f1968c;
+
+  --ion-color-medium: #b3aa9c;
+  --ion-color-medium-rgb: 179, 170, 156;
+  --ion-color-medium-contrast: #1b1915;
+  --ion-color-medium-contrast-rgb: 27, 25, 21;
+  --ion-color-medium-shade: #9e9689;
+  --ion-color-medium-tint: #bbb2a6;
+
+  --ion-color-light: #332e27;
+  --ion-color-light-rgb: 51, 46, 39;
+  --ion-color-light-contrast: #ece6da;
+  --ion-color-light-contrast-rgb: 236, 230, 218;
+  --ion-color-light-shade: #2d2822;
+  --ion-color-light-tint: #47433d;
+
+  --ion-color-warning: #e3b469;
+  --ion-color-warning-rgb: 227, 180, 105;
+  --ion-color-warning-contrast: #1b1915;
+  --ion-color-warning-contrast-rgb: 27, 25, 21;
+  --ion-color-warning-shade: #c89e5c;
+  --ion-color-warning-tint: #e6bc78;
+
+  --app-danger-surface: #4a362f;
+  --app-warning-surface: #443a2a;
+  --app-toast-action-color: #3d5a2a;
+
+  --ion-background-color-step-50: #25231f;
+  --ion-background-color-step-100: #302e29;
+  --ion-background-color-step-150: #3a3833;
+  --ion-background-color-step-200: #45423c;
+  --ion-background-color-step-250: #4f4c46;
+  --ion-background-color-step-300: #5a5650;
+  --ion-background-color-step-350: #64615a;
+  --ion-background-color-step-400: #6f6b64;
+  --ion-background-color-step-450: #79756e;
+  --ion-background-color-step-500: #848078;
+  --ion-background-color-step-550: #8e8a81;
+  --ion-background-color-step-600: #98948b;
+  --ion-background-color-step-650: #a39e95;
+  --ion-background-color-step-700: #ada89f;
+  --ion-background-color-step-750: #b8b3a9;
+  --ion-background-color-step-800: #c2bdb3;
+  --ion-background-color-step-850: #cdc7bc;
+  --ion-background-color-step-900: #d7d2c6;
+  --ion-background-color-step-950: #e2dcd0;
+  --ion-text-color-step-50: #e2dcd0;
+  --ion-text-color-step-100: #d7d2c6;
+  --ion-text-color-step-150: #cdc7bc;
+  --ion-text-color-step-200: #c2bdb3;
+  --ion-text-color-step-250: #b8b3a9;
+  --ion-text-color-step-300: #ada89f;
+  --ion-text-color-step-350: #a39e95;
+  --ion-text-color-step-400: #98948b;
+  --ion-text-color-step-450: #8e8a81;
+  --ion-text-color-step-500: #848078;
+  --ion-text-color-step-550: #79756e;
+  --ion-text-color-step-600: #6f6b64;
+  --ion-text-color-step-650: #64615a;
+  --ion-text-color-step-700: #5a5650;
+  --ion-text-color-step-750: #4f4c46;
+  --ion-text-color-step-800: #45423c;
+  --ion-text-color-step-850: #3a3833;
+  --ion-text-color-step-900: #302e29;
+  --ion-text-color-step-950: #25231f;
+}
+
+/* Ionic lifts sheet modals above the page; the items inside are lifted one more step to stay
+   distinct from the sheet. */
+.ion-palette-dark.ios ion-modal {
+  --ion-background-color: var(--ion-background-color-step-50);
+  --ion-toolbar-background: var(--ion-background-color-step-50);
+  --ion-item-background: var(--ion-background-color-step-100);
 }
 
 /* iOS Safari top-aligns a native date value inside the taller input instead of centring it,
    so it touched the stacked label. */
 ion-input input::-webkit-date-and-time-value {
   line-height: 38px;
+}
+
+/* iOS grouped-list section label, aligned with the inset list's text. */
+.section-label {
+  margin: 20px 32px -8px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
 }
 
 .visually-hidden {

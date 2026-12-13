@@ -31,11 +31,11 @@ ion-label p.tag {
 }
 
 ion-label p.expiration-expired {
-  background: #f6dcd9;
+  background: var(--app-danger-surface);
   color: var(--ion-color-danger);
 }
 
 ion-label p.expiration-expiringSoon {
-  background: #f5e3bd;
+  background: var(--app-warning-surface);
   color: var(--ion-color-warning);
 }

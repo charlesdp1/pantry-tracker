@@ -6,6 +6,7 @@ import '@ionic/react/css/structure.css';
 import '@ionic/react/css/typography.css';
 import '@ionic/react/css/padding.css';
 import '@ionic/react/css/text-alignment.css';
+import '@ionic/react/css/palettes/dark.class.css';
 import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -13,10 +14,12 @@ import { IonApp, setupIonicReact } from '@ionic/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { NewVersionToast, offerReload } from './app/new-version';
 import { queryClient } from './app/queryClient';
+import { followSystemAppearance } from './features/appearance/appearance';
 import { ItemsPage } from './features/items/ItemsPage';
 import { pushSupported } from './features/reminders/api';
 
 setupIonicReact({ mode: 'ios' });
+followSystemAppearance();
 
 window.addEventListener('vite:preloadError', offerReload);
 

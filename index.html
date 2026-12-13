@@ -8,9 +8,65 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Bouffe</title>
+    <script>
+      // Runs before first paint so a dark launch never flashes the light palette; the app keeps
+      // the palette in step afterwards (src/client/features/appearance/appearance.ts).
+      try {
+        const saved = localStorage.getItem('appearance');
+        const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (saved !== 'light' && systemDark)) {
+          document.documentElement.classList.add('ion-palette-dark');
+          document.querySelector('meta[name="theme-color"]').content = '#1b1915';
+        }
+      } catch {
+        // Unreadable storage only costs the first paint: the app applies the palette once it loads.
+      }
+    </script>
+    <style>
+      /* Inline so the launch placeholder is styled before any bundle loads. */
+      .launch {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      /* The shift centres the jar itself, not the tag sticking out on its right. The delay keeps
+         a fast launch from flashing the placeholder. */
+      .launch img {
+        translate: 6.5% 0;
+        animation:
+          launch-in 0.3s 0.2s both,
+          launch-pulse 1.2s 0.5s ease-in-out infinite alternate;
+      }
+
+      @keyframes launch-in {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes launch-pulse {
+        to {
+          opacity: 0.6;
+          scale: 0.94;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .launch img {
+          animation: launch-in 0.3s 0.2s both;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until React's first render replaces it. -->
+      <div class="launch" role="status" aria-label="Chargement">
+        <img src="/icon.svg" alt="" width="96" height="96" />
+      </div>
+    </div>
     <script type="module" src="/src/client/main.tsx"></script>
   </body>
 </html>

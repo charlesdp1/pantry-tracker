@@ -136,7 +136,7 @@ export function ItemsPage() {
             sections.map(({ section, items: sectionItems }) => (
               <Fragment key={section}>
                 {(sections.length > 1 || section === 'eatSoon') && (
-                  <h2 className="location-header">{sectionTitles[section]}</h2>
+                  <h2 className="section-label">{sectionTitles[section]}</h2>
                 )}
                 <IonList inset>
                   {sectionItems.map((item) => (

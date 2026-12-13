@@ -1,8 +1,8 @@
-/* Ionic's default toast is a cool light grey that clashes with the warm cream page and blends
-   into it. A dark warm surface reads as a notification. */
+/* Ionic's default toast is a cool grey that clashes with the warm page and blends into it. The
+   page's inverse, its text colour, reads as a notification in both palettes. */
 .new-version-toast {
   --background: var(--ion-text-color);
   --color: var(--ion-color-primary-contrast);
-  --button-color: #b9d49c;
+  --button-color: var(--app-toast-action-color);
   --box-shadow: 0 6px 20px rgba(var(--ion-text-color-rgb), 0.25);
 }

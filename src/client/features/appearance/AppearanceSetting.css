@@ -1,0 +1,7 @@
+.appearance-segment {
+  margin-block: 8px;
+}
+
+.appearance-segment ion-segment-button {
+  min-height: 44px;
+}

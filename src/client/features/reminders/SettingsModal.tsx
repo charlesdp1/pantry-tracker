@@ -14,6 +14,7 @@ import {
 } from '@ionic/react';
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { AppearanceSetting } from '../appearance/AppearanceSetting';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { ApiError, errorMessage } from '../../lib/http';
 import {
@@ -57,7 +58,10 @@ export function SettingsModal({ isOpen, onClose }: Props) {
           </IonButtons>
         </IonToolbar>
       </IonHeader>
-      <IonContent>{isOpen && <ReminderSettings />}</IonContent>
+      <IonContent>
+        <AppearanceSetting />
+        {isOpen && <ReminderSettings />}
+      </IonContent>
     </IonModal>
   );
 }
@@ -73,6 +77,7 @@ function ReminderSettings() {
 
   return (
     <>
+      <h2 className="section-label">Rappels</h2>
       <IonList inset>
         <IonItem>
           <IonToggle
