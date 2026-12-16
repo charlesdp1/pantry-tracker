@@ -2,6 +2,7 @@
   margin-block: 8px;
 }
 
-.appearance-segment ion-segment-button {
+/* Beats the iOS 27 theme's ion-segment-button.ios:not(…) rule, which sets 28px. */
+ion-segment.appearance-segment ion-segment-button.ios {
   min-height: 44px;
 }

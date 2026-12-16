@@ -16,7 +16,8 @@
   font-size: 0.75rem;
 }
 
-.location-field ion-segment-button {
+/* Beats the iOS 27 theme's ion-segment-button.ios:not(…) rule, which sets 28px. */
+.location-field ion-segment ion-segment-button.ios {
   min-height: 44px;
 }
 
