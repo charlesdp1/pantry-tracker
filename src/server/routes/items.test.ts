@@ -4,6 +4,7 @@ import {
   itemListResponseSchema,
   itemResponseSchema,
   maxPhotoBytes,
+  usingResponseSchema,
 } from '../../shared/schemas/items';
 import type { ItemInput } from '../../shared/schemas/items';
 import { app } from '../index';
@@ -37,6 +38,12 @@ async function create(input = tomatoes) {
   const response = await request('/api/items', json('POST', input));
   expect(response.status).toBe(201);
   return itemResponseSchema.parse(await response.json()).item;
+}
+
+async function use(id: string) {
+  const response = await request(`/api/items/${id}/use`, json('POST', {}));
+  expect(response.status).toBe(200);
+  return usingResponseSchema.parse(await response.json()).item;
 }
 
 describe('items', () => {
@@ -240,5 +247,32 @@ describe('opening', () => {
     const item = await create();
     const response = await request(`/api/items/${item.id}/open`, json('POST', {}));
     expect(response.status).toBe(400);
+  });
+});
+
+describe('using', () => {
+  it('takes one unit, then removes the Item and its Photo with the last one', async () => {
+    const item = await create({ ...tomatoes, quantity: 2 });
+    await request(`/api/items/${item.id}/photo`, photo(new Uint8Array([1, 2, 3])));
+
+    expect(await use(item.id)).toMatchObject({ id: item.id, quantity: 1 });
+    const { photoId } = (await list()).find(({ id }) => id === item.id) ?? {};
+
+    expect(await use(item.id)).toBeNull();
+    expect((await list()).some(({ id }) => id === item.id)).toBe(false);
+    expect((await request(`/api/photos/${photoId}`)).status).toBe(404);
+    expect((await request(`/api/items/${item.id}/use`, json('POST', {}))).status).toBe(404);
+  });
+
+  it('takes one unit per Using when two race', async () => {
+    const item = await create({ ...tomatoes, name: 'Barres tendres', quantity: 3 });
+
+    await Promise.all([use(item.id), use(item.id)]);
+
+    expect((await list()).find(({ id }) => id === item.id)).toMatchObject({ quantity: 1 });
+  });
+
+  it('rejects an invalid id', async () => {
+    expect((await request('/api/items/nope/use', json('POST', {}))).status).toBe(400);
   });
 });

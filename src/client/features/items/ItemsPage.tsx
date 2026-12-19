@@ -29,6 +29,7 @@ import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
 import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
+import { useUsingItem } from './useUsingItem';
 import './ItemsPage.css';
 
 // `null` is a new Item; `undefined` means the modal is closed.
@@ -50,7 +51,8 @@ export function ItemsPage() {
   const [filter, setFilter] = useState<KindFilter>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const today = useToday();
-  const all = items.data ?? [];
+  const { usingUp, startUsing } = useUsingItem();
+  const all = (items.data ?? []).filter((item) => !usingUp.has(item.id));
   const groups = [...kinds, 'other' as const].filter((group) =>
     all.some((item) => groupOf(item) === group),
   );
@@ -108,7 +110,7 @@ export function ItemsPage() {
               </IonButton>
             </div>
           )}
-          {items.isSuccess && items.data.length === 0 && (
+          {items.isSuccess && all.length === 0 && (
             <p className="ion-padding muted">
               Rien en réserve pour l’instant. Ajoutez un premier article avec le bouton ci-dessous.
             </p>
@@ -146,6 +148,7 @@ export function ItemsPage() {
                       today={today}
                       showLocation={section === 'eatSoon'}
                       onEdit={() => setEditing(item)}
+                      onUse={() => startUsing(item)}
                     />
                   ))}
                 </IonList>

@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, gt, inArray, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, gt, inArray, lte, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Opening } from '../../shared/expiration';
 import type { Item, ItemInput } from '../../shared/schemas/items';
@@ -83,6 +83,14 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
     return opened;
   }
 
+  async function remove(id: string, condition = eq(items.id, id)) {
+    const item = (await db.delete(items).where(condition).returning())[0];
+    if (item?.photoId) {
+      await discardPhoto(item.photoId);
+    }
+    return item;
+  }
+
   return {
     list: (): Promise<Array<Item>> => db.select().from(items),
 
@@ -121,13 +129,22 @@ export function pantry({ DB, PHOTOS }: Pick<Bindings, 'DB' | 'PHOTOS'>) {
       return split ?? set(id, opening);
     },
 
-    remove: async (id: string) => {
-      const item = (await db.delete(items).where(eq(items.id, id)).returning())[0];
-      if (item?.photoId) {
-        await discardPhoto(item.photoId);
+    // Using an Item takes one unit; using the last one removes it (see Using in GLOSSARY.md). Null
+    // once used up, undefined when not found.
+    use: async (id: string): Promise<Item | null | undefined> => {
+      // Both statements check the stored Quantity, so two Usings that race take two units.
+      const [left] = await db
+        .update(items)
+        .set({ quantity: sql`${items.quantity} - 1`, updatedAt: new Date().toISOString() })
+        .where(and(eq(items.id, id), gt(items.quantity, 1)))
+        .returning();
+      if (left) {
+        return left;
       }
-      return item;
+      return (await remove(id, and(eq(items.id, id), lte(items.quantity, 1)))) ? null : undefined;
     },
+
+    remove: (id: string) => remove(id),
 
     // A Photo id never gets new content: replacing a Photo creates a new id.
     setPhoto: async (id: string, body: ReadableStream, contentType: string) => {

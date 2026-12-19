@@ -1,5 +1,9 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
-import { itemListResponseSchema, itemResponseSchema } from '../../../shared/schemas/items';
+import {
+  itemListResponseSchema,
+  itemResponseSchema,
+  usingResponseSchema,
+} from '../../../shared/schemas/items';
 import type { Opening } from '../../../shared/expiration';
 import type { Item, ItemInput } from '../../../shared/schemas/items';
 import { request, send, sendJson } from '../../lib/http';
@@ -87,6 +91,24 @@ export function useDeleteItem() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => send(`/api/items/${id}`, { method: 'DELETE' }),
+    onSettled: () => queryClient.invalidateQueries(itemsQuery),
+  });
+}
+
+// The new ×N shows as soon as the row closes, before the server answers.
+export function useUseItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      request(`/api/items/${id}/use`, usingResponseSchema, sendJson('POST', {})),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries(itemsQuery);
+      queryClient.setQueryData(itemsQuery.queryKey, (items) =>
+        items?.map((item) =>
+          item.id === id && item.quantity > 1 ? { ...item, quantity: item.quantity - 1 } : item,
+        ),
+      );
+    },
     onSettled: () => queryClient.invalidateQueries(itemsQuery),
   });
 }

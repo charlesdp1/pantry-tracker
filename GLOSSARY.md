@@ -36,6 +36,10 @@ _Avoid_: Best-before, expiry, due date
 Marking an Item as opened. The household picks how many days it keeps once open; its Expiration Date becomes that many days from the Opened Date, unless the existing one comes sooner. Opening an Item with a Quantity above 1 opens a single unit: that unit becomes a new Item with a Quantity of 1, and the rest stays sealed.
 _Avoid_: Unsealing, starting
 
+**Using**:
+Taking one unit out of an Item: its Quantity goes down by 1, and using the last unit removes the Item and its Photo for good, with no history kept. Shown as "Utiliser" in the UI. Removing an Item any other way is deleting it, for mistakes and things thrown out.
+_Avoid_: Consuming, decrementing
+
 **Opened Date**:
 The day an Item was opened. Optional: an Item without one is still sealed. Shown as "Ouvert le" in the UI.
 _Avoid_: Open date, opened flag
