@@ -45,3 +45,10 @@ ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
   height: 44px;
   inset-inline-end: 0;
 }
+
+/* The theme insets the field 4 px more than the cards below it. */
+ion-toolbar.ios
+  ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  .searchbar-input-container {
+  margin-inline: 0;
+}
