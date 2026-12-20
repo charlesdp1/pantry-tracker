@@ -126,7 +126,7 @@ export function ItemRow({
           Supprimer is only in the long-press menu and the modal: using the last unit already
           removes an Item, so deleting is for mistakes and is kept off the swipe. */}
       <IonItemOptions side="end" onIonSwipe={startUsing} onClick={closeOnEmptyTap}>
-        <IonItemOption color="success" expandable onClick={startUsing}>
+        <IonItemOption color="warning" expandable onClick={startUsing}>
           Utiliser
         </IonItemOption>
       </IonItemOptions>
