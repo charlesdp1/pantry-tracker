@@ -23,7 +23,7 @@ export const translations: ReadonlyArray<ReadonlyArray<string>> = [
   ['jambon', 'ham'],
   ['saucisse', 'sausage'],
   ['saucisson', 'salami'],
-  ['viande hachée', 'haché', 'ground meat', 'mince'],
+  ['viande hachée', 'ground meat', 'mince'],
   ['lapin', 'rabbit'],
   ['foie', 'liver'],
   ['rôti', 'roast'],
@@ -138,7 +138,7 @@ export const translations: ReadonlyArray<ReadonlyArray<string>> = [
   ['courge', 'squash'],
   ['citrouille', 'pumpkin'],
   ['aubergine', 'eggplant'],
-  ['poivron', 'bell pepper'],
+  ['poivron', 'bell pepper', 'red pepper', 'green pepper', 'yellow pepper'],
   ['piment', 'chili pepper', 'chile', 'chilli'],
   ['jalapeño', 'jalapeno'],
   ['maïs', "blé d'inde", 'corn', 'niblets'],
@@ -255,7 +255,7 @@ export const translations: ReadonlyArray<ReadonlyArray<string>> = [
   ['sésame', 'sesame'],
   ['tahini', 'tahin'],
   ['lentille', 'lentil'],
-  ['pois chiches', 'chickpea', 'garbanzo'],
+  ['pois chiche', 'chickpea', 'garbanzo'],
   ['pois', 'pea'],
   ['haricot', 'fève', 'bean'],
   ['haricots noirs', 'fèves noires', 'black beans'],
@@ -267,7 +267,7 @@ export const translations: ReadonlyArray<ReadonlyArray<string>> = [
   ['conserve', 'canned'],
   ['soupe', 'potage', 'soup'],
   ['ragoût', 'stew'],
-  ['tranché', 'sliced'],
+  ['tranché', 'tranchée', 'sliced'],
   ['biologique', 'bio', 'organic'],
 
   // Snacks and drinks
@@ -282,15 +282,14 @@ export const translations: ReadonlyArray<ReadonlyArray<string>> = [
   ["jus d'orange", 'orange juice'],
   ['eau', 'water'],
   ['eau pétillante', 'sparkling water'],
-  ['boisson gazeuse', 'liqueur', 'soda', 'pop'],
+  ['boisson gazeuse', 'soda', 'pop'],
   ['bière', 'beer'],
   ['vin', 'wine'],
   ['cidre', 'cider'],
 
   // Leftovers and dishes
-  ['restes', 'leftovers'],
+  ['reste', 'leftover'],
   ['plat', 'dish', 'meal'],
   ['pâté chinois', "shepherd's pie"],
   ['lasagne', 'lasagna'],
-  ['boulettes', 'meatballs'],
 ];

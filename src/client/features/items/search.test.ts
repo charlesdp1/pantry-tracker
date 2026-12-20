@@ -57,6 +57,31 @@ describe('searchMatcher across French and English', () => {
 
   it('matches a translation only as whole words', () => {
     expect(finds('garlic', 'Maille Dijon Originale')).toBe(false);
+    expect(finds('garlic', 'Ailes de poulet')).toBe(false);
+  });
+
+  it('finds the translation once a plural is typed in full', () => {
+    expect(finds('apples', 'Pomme')).toBe(true);
+    expect(finds('pommes', 'Apple sauce')).toBe(true);
+    expect(finds('crevettes', 'Shrimp')).toBe(true);
+    expect(finds('fraises', 'Strawberries')).toBe(true);
+    expect(finds('cookies', 'Biscuits')).toBe(true);
+    expect(finds('gâteaux', 'Cake')).toBe(true);
+  });
+
+  it('translates phrases typed in the plural', () => {
+    expect(finds('pommes de terre', 'Potatoes')).toBe(true);
+    expect(finds('haricots verts', 'Green beans')).toBe(true);
+    expect(finds('barres tendres', 'Granola bar')).toBe(true);
+  });
+
+  it('keeps a complete word to its own translation', () => {
+    expect(finds('ail', 'Chicken wings')).toBe(false);
+    expect(finds('pois', 'Fish sticks')).toBe(false);
+  });
+
+  it('translates only the name, not free-text notes', () => {
+    expect(searchMatcher('tea')({ name: 'Lait', notes: 'in the freezer' })).toBe(false);
   });
 
   it('keeps every listed name non-empty and unique within its line', () => {
