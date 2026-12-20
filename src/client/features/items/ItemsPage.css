@@ -16,7 +16,16 @@
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0 16px;
+  /* Chips fade out at the edges instead of being cut. The fades fit in the side spacing (on the
+     right, with the last chip's 8px margin), so the first and last chips are clear once reached. */
+  padding: 0 24px 0 16px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 32px),
+    transparent
+  );
 }
 
 .kind-filter ion-button {
