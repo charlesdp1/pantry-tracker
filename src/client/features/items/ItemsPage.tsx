@@ -85,7 +85,7 @@ export function ItemsPage() {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
+      <IonContent>
         <IonRefresher
           slot="fixed"
           onIonRefresh={(event) => {
