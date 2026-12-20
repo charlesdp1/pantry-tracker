@@ -52,6 +52,7 @@ describe('searchMatcher across French and English', () => {
     expect(finds('ice cream', 'crème glacée café')).toBe(true);
     expect(finds('fromage à la crème', 'cream cheese')).toBe(true);
     expect(finds('corn', 'Niblets')).toBe(true);
+    expect(finds('granola bar', 'Barres tendres')).toBe(true);
   });
 
   it('matches a translation only as whole words', () => {

@@ -15,8 +15,11 @@ const spaced = (text: string) => ` ${fold(text).replaceAll(/[^a-z0-9]+/g, ' ')} 
 
 const groups = translations.map((terms) => {
   const folded = terms.map((term) => spaced(term).trim());
-  // A whole word or phrase, allowing a plural ending, so "ail" (garlic) does not find "Maille".
-  const patterns = folded.map((term) => new RegExp(` ${term}(?:s|es|x)? `));
+  // Whole words, each allowing a plural ending ("barres tendres"), so "ail" (garlic) does not find
+  // "Maille".
+  const patterns = folded.map(
+    (term) => new RegExp(` ${term.split(' ').join('(?:s|es|x)? ')}(?:s|es|x)? `),
+  );
   return { folded, patterns };
 });
 
