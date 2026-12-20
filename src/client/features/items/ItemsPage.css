@@ -29,3 +29,26 @@
 .muted {
   color: var(--ion-color-medium);
 }
+
+/* The theme's classic searchbar tints its field with a colour variable this app never sets, so the
+   field was invisible. */
+ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  .searchbar-input-container
+  input.searchbar-input {
+  background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.078);
+}
+
+/* Ionic sizes the classic clear button 30 px wide, under the 44 px touch target. */
+ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  button.searchbar-clear-button {
+  width: 44px;
+  height: 44px;
+  inset-inline-end: 0;
+}
+
+/* The theme insets the field 4 px more than the cards below it. */
+ion-toolbar.ios
+  ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  .searchbar-input-container {
+  margin-inline: 0;
+}

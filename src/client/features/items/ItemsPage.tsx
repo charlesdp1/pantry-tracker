@@ -104,8 +104,7 @@ export function ItemsPage() {
               <IonSearchbar
                 value={search}
                 placeholder="Rechercher"
-                showCancelButton="focus"
-                cancelButtonText="Annuler"
+                className="items-search searchbar-classic"
                 onIonInput={(event) => setSearch(event.detail.value ?? '')}
               />
             </IonToolbar>
