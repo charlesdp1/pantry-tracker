@@ -41,6 +41,15 @@ itemRoutes.post('/items/:id/open', async (c) => {
   return item ? c.json({ item }) : fail(c, 'notFound', 404);
 });
 
+itemRoutes.post('/items/:id/use', async (c) => {
+  const id = uuidParam(c, 'id');
+  if (!id.success) {
+    return fail(c, 'invalidRequest', 400);
+  }
+  const item = await pantry(c.env).use(id.data);
+  return item === undefined ? fail(c, 'notFound', 404) : c.json({ item });
+});
+
 itemRoutes.delete('/items/:id', async (c) => {
   const id = uuidParam(c, 'id');
   if (!id.success) {

@@ -1,12 +1,4 @@
-import {
-  IonIcon,
-  IonItem,
-  IonItemOption,
-  IonItemOptions,
-  IonItemSliding,
-  IonLabel,
-} from '@ionic/react';
-import { trash } from 'ionicons/icons';
+import { IonItem, IonItemOption, IonItemOptions, IonItemSliding, IonLabel } from '@ionic/react';
 import { useRef } from 'react';
 import type { MouseEvent } from 'react';
 import { daysBetween, expirationStatus, freshness } from '../../../shared/expiration';
@@ -20,6 +12,8 @@ import { FreshnessGauge } from './FreshnessGauge';
 import { kindOf } from './kinds';
 import { locationLabels } from './locations';
 import { useDeleteItemAlert } from './useDeleteItemAlert';
+import { useItemMenu } from './useItemMenu';
+import { useLongPress } from './useLongPress';
 import { useOpenItemSheet } from './useOpenItemSheet';
 import './ItemRow.css';
 
@@ -28,11 +22,13 @@ export function ItemRow({
   today,
   showLocation,
   onEdit,
+  onUse,
 }: {
   item: Item;
   today: string;
   showLocation: boolean;
   onEdit: () => void;
+  onUse: () => void;
 }) {
   const rowRef = useRef<HTMLIonItemSlidingElement>(null);
   const openMutation = useOpenItem();
@@ -40,6 +36,15 @@ export function ItemRow({
   const showError = useErrorToast();
   const chooseOpening = useOpenItemSheet();
   const confirmDelete = useDeleteItemAlert();
+  const showMenu = useItemMenu();
+  const longPress = useLongPress(() =>
+    showMenu(item, {
+      open: item.openedAt ? undefined : startOpening,
+      use: startUsing,
+      edit: onEdit,
+      remove: startDelete,
+    }),
+  );
 
   const reportFailure = (task: Promise<unknown>) =>
     void task.catch((error: unknown) => showError(errorMessage(error)));
@@ -54,6 +59,11 @@ export function ItemRow({
       onPick: (opening) => reportFailure(openMutation.mutateAsync({ id: item.id, opening })),
       onDismiss: closeRow,
     });
+  }
+
+  function startUsing() {
+    closeRow();
+    onUse();
   }
 
   function startDelete() {
@@ -80,7 +90,16 @@ export function ItemRow({
           </IonItemOption>
         </IonItemOptions>
       )}
-      <IonItem button onClick={onEdit}>
+      <IonItem
+        button
+        className="item-row"
+        {...longPress.handlers}
+        onClick={() => {
+          if (!longPress.consumeClick()) {
+            onEdit();
+          }
+        }}
+      >
         <span slot="start" className="kind-emoji" aria-hidden="true">
           {kindOf(item.kind).emoji}
         </span>
@@ -103,11 +122,12 @@ export function ItemRow({
         </span>
       </IonItem>
       {/* ionSwipe fires on a full swipe over the expandable option. While the row is open, Ionic
-          lets taps on the Item fall through to the options' empty area: closing there matches iOS. */}
-      <IonItemOptions side="end" onIonSwipe={startDelete} onClick={closeOnEmptyTap}>
-        <IonItemOption color="danger" expandable onClick={startDelete}>
-          {/* Ionic keeps an aria-label set on the option on its host, away from the inner button. */}
-          <IonIcon slot="icon-only" icon={trash} aria-label="Supprimer" />
+          lets taps on the Item fall through to the options' empty area: closing there matches iOS.
+          Supprimer is only in the long-press menu and the modal: using the last unit already
+          removes an Item, so deleting is for mistakes and is kept off the swipe. */}
+      <IonItemOptions side="end" onIonSwipe={startUsing} onClick={closeOnEmptyTap}>
+        <IonItemOption color="warning" expandable onClick={startUsing}>
+          Utiliser
         </IonItemOption>
       </IonItemOptions>
     </IonItemSliding>

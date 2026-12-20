@@ -63,4 +63,6 @@ export const openingSchema = z.object({
 }) satisfies z.ZodType<Opening>;
 
 export const itemResponseSchema = z.object({ item: itemSchema });
+// `null` once the last unit was used and the Item removed.
+export const usingResponseSchema = z.object({ item: itemSchema.nullable() });
 export const itemListResponseSchema = z.object({ items: z.array(itemSchema) });

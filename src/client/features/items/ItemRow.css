@@ -1,3 +1,10 @@
+/* A long press opens the Item's menu, not Safari's text selection or link callout. */
+ion-item.item-row {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .kind-emoji {
   margin-inline-end: 12px;
   font-size: 1.5rem;
