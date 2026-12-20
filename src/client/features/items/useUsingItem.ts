@@ -1,5 +1,5 @@
 import { useIonToast } from '@ionic/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Item } from '../../../shared/schemas/items';
 import { useErrorToast } from '../../hooks/useErrorToast';
 import { errorMessage } from '../../lib/http';
@@ -9,7 +9,8 @@ import { useUseItem } from './api';
 // only once the undo toast is gone. Closing the app meanwhile keeps the Item.
 export function useUsingItem() {
   const [usingUp, setUsingUp] = useState<ReadonlySet<string>>(new Set());
-  const [presentToast] = useIonToast();
+  const [presentToast, dismissToast] = useIonToast();
+  const lastToast = useRef(Promise.resolve());
   const showError = useErrorToast();
   const using = useUseItem();
 
@@ -25,19 +26,23 @@ export function useUsingItem() {
       return;
     }
     setUsingUp((ids) => new Set([...ids, item.id]));
-    void presentToast({
-      message: `« ${item.name} » terminé`,
-      duration: 4000,
-      position: 'bottom',
-      buttons: [{ text: 'Annuler', role: 'cancel' }],
-      onDidDismiss: ({ detail }) => {
-        if (detail.role === 'cancel') {
-          reveal(item.id);
-        } else {
-          void take(item.id).finally(() => reveal(item.id));
-        }
-      },
-    });
+    // `presentToast` does nothing while its previous toast is up, so that one is dismissed first,
+    // which settles its Item. The chain keeps quick Usings in order.
+    lastToast.current = lastToast.current.then(dismissToast).then(() =>
+      presentToast({
+        message: `« ${item.name} » terminé`,
+        duration: 4000,
+        position: 'bottom',
+        buttons: [{ text: 'Annuler', role: 'cancel' }],
+        onDidDismiss: ({ detail }) => {
+          if (detail.role === 'cancel') {
+            reveal(item.id);
+          } else {
+            void take(item.id).finally(() => reveal(item.id));
+          }
+        },
+      }),
+    );
   }
 
   return { usingUp, startUsing };

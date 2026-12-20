@@ -98,16 +98,32 @@ export function useDeleteItem() {
 // The new ×N shows as soon as the row closes, before the server answers.
 export function useUseItem() {
   const queryClient = useQueryClient();
+  const changeQuantity = (id: string, change: 1 | -1) =>
+    queryClient.setQueryData(itemsQuery.queryKey, (items) =>
+      items?.map((item) => (item.id === id ? { ...item, quantity: item.quantity + change } : item)),
+    );
   return useMutation({
+    // Offline, the default would hold the request in memory, where closing the app loses it
+    // silently. This fails at once instead.
+    networkMode: 'always',
     mutationFn: (id: string) =>
       request(`/api/items/${id}/use`, usingResponseSchema, sendJson('POST', {})),
     onMutate: async (id) => {
       await queryClient.cancelQueries(itemsQuery);
-      queryClient.setQueryData(itemsQuery.queryKey, (items) =>
-        items?.map((item) =>
-          item.id === id && item.quantity > 1 ? { ...item, quantity: item.quantity - 1 } : item,
-        ),
-      );
+      const item = queryClient
+        .getQueryData(itemsQuery.queryKey)
+        ?.find((cached) => cached.id === id);
+      const lowered = item !== undefined && item.quantity > 1;
+      if (lowered) {
+        changeQuantity(id, -1);
+      }
+      return { lowered };
+    },
+    // The refetch below cannot correct the Quantity while offline.
+    onError: (_error, id, context) => {
+      if (context?.lowered) {
+        changeQuantity(id, 1);
+      }
     },
     onSettled: () => queryClient.invalidateQueries(itemsQuery),
   });
