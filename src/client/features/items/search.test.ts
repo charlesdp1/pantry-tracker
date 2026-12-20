@@ -53,6 +53,8 @@ describe('searchMatcher across French and English', () => {
     expect(finds('fromage à la crème', 'cream cheese')).toBe(true);
     expect(finds('corn', 'Niblets')).toBe(true);
     expect(finds('granola bar', 'Barres tendres')).toBe(true);
+    expect(finds('ground pork', 'Porc haché')).toBe(true);
+    expect(finds('ground beef', 'Boeuf haché')).toBe(true);
   });
 
   it('matches a translation only as whole words', () => {
