@@ -12,21 +12,6 @@
   bottom: calc(16px + var(--ion-safe-area-bottom, 0px));
 }
 
-/* The iOS 27 theme puts the clear button in its own glass bubble beside the field; this keeps it
-   inside. `!important` outranks the theme's long selectors. */
-.item-search .searchbar-clear-button {
-  --background: transparent;
-  --background-activated: transparent;
-  --box-shadow: none;
-  position: absolute !important;
-  inset: 0 0 auto auto !important;
-  backdrop-filter: none !important;
-}
-
-.item-search .searchbar-input {
-  padding-inline-end: 44px !important;
-}
-
 .kind-filter {
   display: flex;
   overflow-x: auto;
