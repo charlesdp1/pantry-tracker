@@ -1,27 +1,67 @@
 import { describe, expect, it } from 'vitest';
-import { matchesSearch } from './search';
+import { searchMatcher } from './search';
+import { translations } from './translations';
 
 const item = { name: 'Pâtes fraîches', notes: 'Lasagne de maman' };
+const named = (name: string) => ({ name, notes: '' });
+const finds = (search: string, name: string) => searchMatcher(search)(named(name));
 
-describe('matchesSearch', () => {
+describe('searchMatcher', () => {
   it('matches every Item when the search is blank', () => {
-    expect(matchesSearch(item, '  ')).toBe(true);
+    expect(searchMatcher('  ')(item)).toBe(true);
   });
 
   it('matches part of the name, ignoring case and accents', () => {
-    expect(matchesSearch(item, 'PATE')).toBe(true);
-    expect(matchesSearch(item, 'fraich')).toBe(true);
+    expect(searchMatcher('PATE')(item)).toBe(true);
+    expect(searchMatcher('fraich')(item)).toBe(true);
   });
 
   it('matches the notes', () => {
-    expect(matchesSearch(item, 'maman')).toBe(true);
+    expect(searchMatcher('maman')(item)).toBe(true);
   });
 
   it('matches ligatures typed as two letters', () => {
-    expect(matchesSearch({ name: 'Œufs', notes: '' }, 'oeuf')).toBe(true);
+    expect(finds('oeuf', 'Œufs')).toBe(true);
   });
 
   it('rejects text found in neither the name nor the notes', () => {
-    expect(matchesSearch(item, 'poulet')).toBe(false);
+    expect(searchMatcher('poulet')(item)).toBe(false);
+  });
+});
+
+describe('searchMatcher across French and English', () => {
+  it('finds an Item named in the other language', () => {
+    expect(finds('chicken', 'poitrine poulet')).toBe(true);
+    expect(finds('thon', 'tuna steak')).toBe(true);
+    expect(finds('épinards', 'Spinach')).toBe(true);
+  });
+
+  it('translates from the start of a word, once three letters are typed', () => {
+    expect(finds('chick', 'poitrine poulet')).toBe(true);
+    expect(finds('ch', 'poitrine poulet')).toBe(false);
+  });
+
+  it('matches plurals on either side', () => {
+    expect(finds('peaches', 'Pêches tranchées')).toBe(true);
+    expect(finds('eggs', 'Oeufs de poisson')).toBe(true);
+    expect(finds('shrimp', 'Crevettes')).toBe(true);
+  });
+
+  it('translates phrases', () => {
+    expect(finds('chickpeas', 'Pois Chiches Biologiques')).toBe(true);
+    expect(finds('ice cream', 'crème glacée café')).toBe(true);
+    expect(finds('fromage à la crème', 'cream cheese')).toBe(true);
+    expect(finds('corn', 'Niblets')).toBe(true);
+  });
+
+  it('matches a translation only as whole words', () => {
+    expect(finds('garlic', 'Maille Dijon Originale')).toBe(false);
+  });
+
+  it('keeps every listed name non-empty and unique within its line', () => {
+    for (const terms of translations) {
+      expect(terms.every((term) => term.trim() !== '')).toBe(true);
+      expect(new Set(terms).size).toBe(terms.length);
+    }
   });
 });

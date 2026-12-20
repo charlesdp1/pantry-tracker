@@ -30,7 +30,7 @@ import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
 import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
-import { matchesSearch } from './search';
+import { searchMatcher } from './search';
 import { useUsingItem } from './useUsingItem';
 import './ItemsPage.css';
 
@@ -58,7 +58,7 @@ export function ItemsPage() {
   const all = (items.data ?? []).filter((item) => !usingUp.has(item.id));
   // The chosen Kind's last Item may have been deleted or changed.
   const active = filter && all.some((item) => groupOf(item) === filter) ? filter : null;
-  const found = all.filter((item) => matchesSearch(item, search));
+  const found = all.filter(searchMatcher(search));
   // The chosen chip stays even when the search finds nothing in its Kind, so it can be turned off.
   const groups = [...kinds, 'other' as const].filter(
     (group) => group === active || found.some((item) => groupOf(item) === group),
