@@ -29,3 +29,11 @@
 .muted {
   color: var(--ion-color-medium);
 }
+
+/* The theme's classic searchbar tints its field with a colour variable this app never sets, so the
+   field was invisible. */
+ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  .searchbar-input-container
+  input.searchbar-input {
+  background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.078);
+}
