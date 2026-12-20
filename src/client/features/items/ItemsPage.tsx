@@ -74,7 +74,7 @@ export function ItemsPage() {
 
   return (
     <IonPage>
-      <IonHeader>
+      <IonHeader translucent className="page-header">
         <IonToolbar>
           <IonTitle className="page-title">Bouffe</IonTitle>
           <IonButtons slot="end">
@@ -85,7 +85,7 @@ export function ItemsPage() {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent>
+      <IonContent fullscreen>
         <IonRefresher
           slot="fixed"
           onIonRefresh={(event) => {

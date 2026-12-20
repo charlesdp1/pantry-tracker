@@ -74,3 +74,11 @@ ion-title.page-title {
 ion-searchbar.items-search {
   padding-inline: 16px;
 }
+
+/* The theme leaves the toolbar fully see-through, so the list scrolling under the title was
+   unreadable; frost it as iOS does. */
+ion-header.page-header ion-toolbar {
+  --background: rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
