@@ -48,6 +48,10 @@ _Avoid_: Open date, opened flag
 An optional picture attached to an Item, at most one per Item. It goes away with its Item.
 _Avoid_: Image, picture, attachment
 
+**Search**:
+Narrowing the Pantry list to the Items whose name or notes contain the typed text, ignoring case and accents. Combines with the Kind filter and keeps the list's sections and order. Shown as "Rechercher" in the UI.
+_Avoid_: Find, lookup, query
+
 **Expired**:
 An Item whose Expiration Date is before today.
 
