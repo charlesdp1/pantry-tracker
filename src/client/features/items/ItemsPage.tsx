@@ -76,7 +76,7 @@ export function ItemsPage() {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Bouffe</IonTitle>
+          <IonTitle className="page-title">Bouffe</IonTitle>
           <IonButtons slot="end">
             <IonButton aria-label="Réglages" onClick={() => setSettingsOpen(true)}>
               <IonIcon slot="icon-only" icon={settingsOutline} />
@@ -95,23 +95,15 @@ export function ItemsPage() {
           <IonRefresherContent />
         </IonRefresher>
 
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">Bouffe</IonTitle>
-          </IonToolbar>
-          {all.length > 0 && (
-            <IonToolbar>
-              <IonSearchbar
-                value={search}
-                placeholder="Rechercher"
-                className="items-search searchbar-classic"
-                onIonInput={(event) => setSearch(event.detail.value ?? '')}
-              />
-            </IonToolbar>
-          )}
-        </IonHeader>
-
         <div className="page-body">
+          {all.length > 0 && (
+            <IonSearchbar
+              value={search}
+              placeholder="Rechercher"
+              className="items-search searchbar-classic"
+              onIonInput={(event) => setSearch(event.detail.value ?? '')}
+            />
+          )}
           {items.isPending && (
             <div className="ion-padding ion-text-center">
               <IonSpinner aria-label="Chargement" />
