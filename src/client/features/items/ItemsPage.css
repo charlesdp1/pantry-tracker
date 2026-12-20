@@ -75,10 +75,15 @@ ion-searchbar.items-search {
   padding-inline: 16px;
 }
 
-/* The theme leaves the toolbar fully see-through, so the list scrolling under the title was
-   unreadable; frost it as iOS does. */
-ion-header.page-header ion-toolbar {
-  --background: rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+/* The theme frosts the bar with a black tint and shades the content's top edge, which looked heavy
+   in dark mode; tint it with the text colour instead so it reads as lighter frosted glass.
+   `!important` outranks the theme's long selectors. */
+ion-header.page-header::before {
+  background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.1) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+}
+
+.ion-page:has(> ion-header.page-header) > ion-content::part(background)::before {
+  background: none !important;
 }
