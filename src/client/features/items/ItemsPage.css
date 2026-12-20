@@ -16,7 +16,16 @@
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0 16px;
+  /* Chips fade out at the edges instead of being cut. The fades fit in the side spacing (on the
+     right, with the last chip's 8px margin), so the first and last chips are clear once reached. */
+  padding: 0 24px 0 16px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 32px),
+    transparent
+  );
 }
 
 .kind-filter ion-button {
@@ -28,4 +37,53 @@
 
 .muted {
   color: var(--ion-color-medium);
+}
+
+/* The theme's classic searchbar tints its field with a colour variable this app never sets, so the
+   field was invisible. */
+ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  .searchbar-input-container
+  input.searchbar-input {
+  background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.078);
+}
+
+/* Ionic sizes the classic clear button 30 px wide, under the 44 px touch target. */
+ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  button.searchbar-clear-button {
+  width: 44px;
+  height: 44px;
+  inset-inline-end: 0;
+}
+
+/* The theme insets the field 4 px more than the cards below it. */
+ion-searchbar.ios.items-search.searchbar-classic:not(.searchbar-disabled)
+  .searchbar-input-container {
+  margin-inline: 0;
+}
+
+/* A large title on the toolbar's row, beside the settings button, instead of iOS's separate large
+   title row: it saves vertical space on a phone. */
+ion-title.page-title {
+  position: static;
+  padding-inline: 16px;
+  text-align: start;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+ion-searchbar.items-search {
+  padding-inline: 16px;
+}
+
+/* The theme frosts the bar with a black tint and shades the content's top edge, which looked heavy
+   in dark mode; tint it with the text colour instead so it reads as lighter frosted glass.
+   `!important` outranks the theme's long selectors. */
+ion-header.page-header::before {
+  background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.1) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+}
+
+.ion-page:has(> ion-header.page-header) > ion-content::part(background)::before {
+  background: none !important;
 }

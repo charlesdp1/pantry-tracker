@@ -10,6 +10,7 @@ import {
   IonPage,
   IonRefresher,
   IonRefresherContent,
+  IonSearchbar,
   IonSpinner,
   IonTitle,
   IonToolbar,
@@ -29,6 +30,7 @@ import { ItemModal } from './ItemModal';
 import { ItemRow } from './ItemRow';
 import { kindDisplay, otherKind } from './kinds';
 import { locationLabels } from './locations';
+import { matchesSearch } from './search';
 import { useUsingItem } from './useUsingItem';
 import './ItemsPage.css';
 
@@ -49,16 +51,19 @@ export function ItemsPage() {
   const items = useQuery(itemsQuery);
   const [editing, setEditing] = useState<Editing>(undefined);
   const [filter, setFilter] = useState<KindFilter>(null);
+  const [search, setSearch] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const today = useToday();
   const { usingUp, startUsing } = useUsingItem();
   const all = (items.data ?? []).filter((item) => !usingUp.has(item.id));
-  const groups = [...kinds, 'other' as const].filter((group) =>
-    all.some((item) => groupOf(item) === group),
-  );
   // The chosen Kind's last Item may have been deleted or changed.
-  const active = filter && groups.includes(filter) ? filter : null;
-  const shown = (active ? all.filter((item) => groupOf(item) === active) : all).toSorted(
+  const active = filter && all.some((item) => groupOf(item) === filter) ? filter : null;
+  const found = all.filter((item) => matchesSearch(item, search));
+  // The chosen chip stays even when the search finds nothing in its Kind, so it can be turned off.
+  const groups = [...kinds, 'other' as const].filter(
+    (group) => group === active || found.some((item) => groupOf(item) === group),
+  );
+  const shown = (active ? found.filter((item) => groupOf(item) === active) : found).toSorted(
     compareItems(today),
   );
   const sectionOf = (item: Item): Section => (isUrgent(item, today) ? 'eatSoon' : item.location);
@@ -69,9 +74,9 @@ export function ItemsPage() {
 
   return (
     <IonPage>
-      <IonHeader>
+      <IonHeader translucent className="page-header">
         <IonToolbar>
-          <IonTitle>Bouffe</IonTitle>
+          <IonTitle className="page-title">Bouffe</IonTitle>
           <IonButtons slot="end">
             <IonButton aria-label="Réglages" onClick={() => setSettingsOpen(true)}>
               <IonIcon slot="icon-only" icon={settingsOutline} />
@@ -90,13 +95,15 @@ export function ItemsPage() {
           <IonRefresherContent />
         </IonRefresher>
 
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">Bouffe</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-
         <div className="page-body">
+          {all.length > 0 && (
+            <IonSearchbar
+              value={search}
+              placeholder="Rechercher"
+              className="items-search searchbar-classic"
+              onIonInput={(event) => setSearch(event.detail.value ?? '')}
+            />
+          )}
           {items.isPending && (
             <div className="ion-padding ion-text-center">
               <IonSpinner aria-label="Chargement" />
@@ -132,6 +139,20 @@ export function ItemsPage() {
                   </FilterChip>
                 );
               })}
+            </div>
+          )}
+          {items.isSuccess && all.length > 0 && shown.length === 0 && (
+            <div className="ion-padding ion-text-center">
+              <p className="muted">Aucun article ne correspond à « {search.trim()} ».</p>
+              <IonButton
+                fill="outline"
+                onClick={() => {
+                  setSearch('');
+                  setFilter(null);
+                }}
+              >
+                Tout afficher
+              </IonButton>
             </div>
           )}
           {items.isSuccess &&
