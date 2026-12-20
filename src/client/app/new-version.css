@@ -1,6 +1,8 @@
 /* Ionic's default toast is a cool grey that clashes with the warm page and blends into it. The
    page's inverse, its text colour, reads as a notification in both palettes. */
-.new-version-toast {
+/* The iOS theme sets a glass background on every toast with a stronger selector, so this one
+   matches it: otherwise the dark glass wins in dark mode and hides the dark text. */
+ion-toast.ios.new-version-toast:not(.ios-theme-disabled) {
   --background: var(--ion-text-color);
   --color: var(--ion-color-primary-contrast);
   --button-color: var(--app-toast-action-color);

@@ -49,7 +49,7 @@ An optional picture attached to an Item, at most one per Item. It goes away with
 _Avoid_: Image, picture, attachment
 
 **Search**:
-Narrowing the Pantry list to the Items whose name or notes contain the typed text, ignoring case and accents. Combines with the Kind filter and keeps the list's sections and order. Shown as "Rechercher" in the UI.
+Narrowing the Pantry list to the Items whose name or notes contain the typed text, ignoring case and accents, or its French or English translation from a built-in food word list. Combines with the Kind filter and keeps the list's sections and order. Shown as "Rechercher" in the UI.
 _Avoid_: Find, lookup, query
 
 **Expired**:
