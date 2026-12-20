@@ -17,6 +17,8 @@
   overflow-x: auto;
   scrollbar-width: none;
   padding: 0 16px;
+  /* Softens the chip cut off at the edge, which hints the row scrolls. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 }
 
 .kind-filter ion-button {
