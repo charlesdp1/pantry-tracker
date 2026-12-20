@@ -102,10 +102,10 @@ export function ItemsPage() {
           {all.length > 0 && (
             <IonToolbar>
               <IonSearchbar
+                className="item-search"
                 value={search}
                 placeholder="Rechercher"
-                showCancelButton="focus"
-                cancelButtonText="Annuler"
+                showClearButton="always"
                 onIonInput={(event) => setSearch(event.detail.value ?? '')}
               />
             </IonToolbar>
